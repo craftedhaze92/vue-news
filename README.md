@@ -9,4 +9,4 @@
 - vue-router로 상세 화면으로 routing
 
 ## 링크
-https://dohyunhwang.github.io/vue-news/index.html
+https://craftedhaze92.github.io/vue-news/index.html
