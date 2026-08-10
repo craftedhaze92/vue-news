@@ -52,7 +52,4 @@ export default {
 .time {
   font-size: 0.7rem;
 }
-
-</style>>
-
 </style>

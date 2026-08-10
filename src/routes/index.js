@@ -3,9 +3,8 @@ import VueRouter from 'vue-router';
 import UserView from '../views/UserView.vue';
 import ItemView from '../views/ItemView.vue';
 import NewsView from '../views/NewsView.vue';
-import AskView from '../views/AskView';
+import AskView from '../views/AskView.vue';
 import JobsView from '../views/JobsView.vue';
-import createListView from '../views/CreateListView.js';
 import bus from '../utils/bus.js';
 import { store } from '../store/index.js';
 

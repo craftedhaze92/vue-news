@@ -11,6 +11,7 @@
 
 <script>
 export default {
+  name: 'AppSpinner',
   props: {
     loading: {
       type: Boolean,

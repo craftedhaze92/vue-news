@@ -25,6 +25,4 @@ export default {
   .header a {
     color: white;
   }
-</style>>
-
 </style>
