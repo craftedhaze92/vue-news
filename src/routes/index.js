@@ -23,6 +23,10 @@ export const router = new VueRouter({
       redirect: '/news',
     },
     {
+      path: '/index.html',
+      redirect: '/news',
+    },
+    {
       path: '/news',
       name: 'news',
       // component: createListView('NewsView'),

@@ -22,7 +22,3 @@ pnpm build
 ```
 
 `dist/`에 결과물이 나온다. 배포는 이 내용을 리포 루트로 복사해서 커밋하는 방식(GitHub Pages가 루트를 그대로 서빙).
-
-## 링크
-
-https://craftedhaze92.github.io/vue-news/

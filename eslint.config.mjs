@@ -5,7 +5,7 @@ import globals from 'globals';
 export default [
   js.configs.recommended,
   ...pluginVue.configs['flat/vue2-essential'],
-  { ignores: ['dist/**', 'node_modules/**', 'css/**', 'js/**'] },
+  { ignores: ['dist/**', 'node_modules/**', 'assets/**'] },
   {
     files: ['src/**/*.{js,vue}'],
     languageOptions: {
