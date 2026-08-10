@@ -13,6 +13,7 @@ Vue.use(VueRouter);
 export const router = new VueRouter({
   // mode:'histoty' 는 url에 붙는 # 제거하는 것
   mode: 'history',
+  base: import.meta.env.BASE_URL,
   routes: [
     // path: url 주소
     // component: url 주소로 갔을 때 표시될 컴포넌트(보여질 페이지)
