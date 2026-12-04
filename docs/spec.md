@@ -376,6 +376,7 @@
 | U-7 | 응답 샘플에 없던 HTML 태그(`pre`, `code`)의 실제 형식 | AC-010-4 | `pre` 본문을 포함한 게시글을 찾으면 fixture로 추가 |
 | U-8 | ~~기존 앱의 모바일 체감 사용성~~ | REQ-012 착수 판단 | 해소: 375×667 측정으로 대체 (REQ-012 착수 전 측정). 실제 기기 체감은 직접 확인 필요 |
 | U-11 | ~~HNPWA 카테고리별 최대 페이지와 범위 밖 페이지의 응답~~ | AC-013-3 | 해소: News 10페이지, Ask 2페이지(30+5건), Jobs 1페이지. 범위 밖은 HTTP 200과 빈 배열 (2026-12-04, 외부 요청 14회) |
+| U-12 | ~~Vercel 런타임의 Node, pnpm 동작~~ | NFR-009 | 해소: 첫 배포에서 Vercel의 Node 22 런타임이 require(esm)을 지원하지 않아 BFF 전체가 실패(ERR_REQUIRE_ESM). 빌드 단계에서 해당 패키지를 번들에 포함해 해결하고, E2E를 같은 조건으로 실행하도록 변경 (N-1, 2026-12-04) |
 | U-9 | Vercel preset의 Nuxt 4.7 호환성 | 배포 | Phase 5에서 확인. Pinia 4.1.0(@pinia/nuxt 1.0.3)은 Phase 3에서 설치, 빌드, E2E로 확인 |
 | U-10 | ~~vue-router 5의 `scrollBehavior` 동작~~ | AC-011-2 | 해소: Nuxt 4.7.1 기본 `scrollBehavior`(페이지 로딩 완료 후 `savedPosition` 적용)로 충족됨을 E2E로 확인 (Phase 3) |
 
@@ -463,4 +464,12 @@
 | M-6 | fixture 시나리오 동작 검사를 `Object.hasOwn`으로 변경 (프로토타입 속성 오인 방지) |
 | M-7 | 테스트에서 fixture 데이터를 타입 가드로 검증 (CLAUDE.md 코딩 규칙) |
 | M-8 | `/index.html`을 `/news`로 리다이렉트 (기존 공유 링크 호환, AC-001-3) |
-| M-9 | 기존 GitHub Pages 공개 사이트는 `main` 반영 전에 개발자가 중단함. Vercel 배포 전까지 공개 URL 없음 |
+| M-9 | 기존 GitHub Pages 공개 사이트는 `main` 반영 전에 개발자가 중단함. 이후 Vercel 배포로 대체 (https://vue-news-three.vercel.app) |
+
+### 9.6 배포 후 장애 대응 (2026-12-04)
+
+| ID | 결정 |
+|---|---|
+| N-1 | `sanitize-html`(CommonJS)과 `htmlparser2`(ES Module 전용)를 Nitro `externals.inline`으로 서버 번들에 포함. 실행 환경의 require(esm) 지원 여부와 관계없이 동작하게 함. Vercel 프로젝트의 Node 버전을 올리는 방식은 실행 환경 설정에 의존하므로 택하지 않음 |
+| N-2 | E2E와 실제 API 테스트 서버를 `--no-experimental-require-module`로 실행해 Vercel과 같은 조건을 상시 검증 (지원하지 않는 Node에서는 자동 제외) |
+| N-3 | 이후 작업은 개발자 지시에 따라 `main` 브랜치에서 진행 |

@@ -5,6 +5,8 @@ Hacker News의 기술 뉴스(News), 커뮤니티 질문(Ask), 채용 정보(Jobs
 
 > 이 프로젝트는 티피씨(TPC) 웹 프론트엔드 개발자 채용 과제(AI 활용 자유 주제)로 진행했습니다.
 > 요구사항과 수용 기준은 [`docs/spec.md`](docs/spec.md), 검증 결과는 [`docs/verification.md`](docs/verification.md)에 있습니다.
+>
+> **배포 URL**: https://vue-news-three.vercel.app/news (Vercel, 실제 HNPWA API)
 
 ## 1. 해결한 문제
 
@@ -275,7 +277,6 @@ Claude Code와 협업했고, 다음 원칙으로 진행했습니다.
 
 ## 10. 남은 작업과 한계
 
-- Vercel 배포와 배포 URL 검증은 `main` 반영 후 진행합니다. 기존 GitHub Pages 공개 사이트는 중단했으므로, 그 전까지 공개 URL이 없습니다.
 - 공개 배포 시 BFF의 요청 제한, CDN 캐시는 적용하지 않았습니다.
 - 캐시가 만료되면 불러온 모든 페이지를 다시 요청합니다(최대 10회).
 - 무한 스크롤로 항목이 추가될 때 스크린리더에 추가 건수를 알리지 않습니다.
