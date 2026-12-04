@@ -1,14 +1,5 @@
-import { readFileSync } from 'node:fs'
 import { expect, test } from '@playwright/test'
-
-/** fixture 목록의 제목 순서입니다. 화면 순서가 API 응답 순서와 같은지 비교합니다. */
-function fixtureTitles(category: string): string[] {
-  const raw: unknown = JSON.parse(
-    readFileSync(new URL(`../fixtures/hn/${category}/1.json`, import.meta.url), 'utf8'),
-  )
-  if (!Array.isArray(raw)) throw new Error(`fixture ${category} is not an array`)
-  return raw.map((item: { title: string }) => item.title.trim())
-}
+import { fixtureTitles } from './helpers'
 
 const LABELS = { news: 'News', ask: 'Ask', jobs: 'Jobs' } as const
 

@@ -22,10 +22,10 @@ export default defineNuxtPlugin((nuxtApp) => {
         retry: import.meta.server
           ? false
           : (failureCount, error) => failureCount < 1 && !(error instanceof HnApiError && !error.retryable),
-        // 마운트 시점에 오류 쿼리를 자동으로 다시 요청하지 않습니다.
-        // 기본값(true)이면 SSR에서 실패한 쿼리가 하이드레이션 중 pending으로 초기화되어,
+        // 하이드레이션 중에는 마운트 시 오류 쿼리를 다시 요청하지 않습니다 (D-12).
+        // true이면 SSR에서 실패한 쿼리가 하이드레이션 중 pending으로 초기화되어,
         // 서버가 그린 오류 화면과 클라이언트의 로딩 화면이 달라집니다(하이드레이션 불일치).
-        // 쿼리 키가 바뀌는 경우(카테고리 전환)의 재요청에는 영향을 주지 않습니다.
+        // 하이드레이션이 끝나면 아래에서 true로 되돌립니다 (AC-007-9).
         retryOnMount: false,
       },
     },
@@ -45,6 +45,15 @@ export default defineNuxtPlugin((nuxtApp) => {
   if (import.meta.client) {
     nuxtApp.hooks.hook('app:created', () => {
       if (queryState.value) hydrate(queryClient, queryState.value)
+    })
+
+    // 첫 하이드레이션이 끝난 뒤 새로 마운트되는 화면은 오류 쿼리를 다시 요청합니다.
+    // 카테고리 전환 시 페이지가 새로 마운트되므로, 이것이 없으면 오류가 났던 화면에
+    // 다시 들어와도 오래된 오류가 계속 표시됩니다 (R-6, AC-007-9).
+    // 옵션 기본값은 쿼리를 쓰는 컴포넌트가 만들어질 때 읽히므로, 이미 화면에 있는 쿼리에는 영향이 없습니다.
+    nuxtApp.hooks.hookOnce('app:suspense:resolve', () => {
+      const defaults = queryClient.getDefaultOptions()
+      queryClient.setDefaultOptions({ ...defaults, queries: { ...defaults.queries, retryOnMount: true } })
     })
   }
 })
