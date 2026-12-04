@@ -1,0 +1,84 @@
+{
+  "measuredAt": "2026-12-04T09:58:29.195Z",
+  "base": "http://localhost:5173/vue-news",
+  "results": {
+    "B-01": {
+      "url": "http://localhost:5173/vue-news/news",
+      "shown": "news",
+      "count": 30,
+      "spinner": false,
+      "requests": [
+        "news/1.json"
+      ]
+    },
+    "B-02": {
+      "url": "http://localhost:5173/vue-news/ask",
+      "shown": "news",
+      "spinner": false
+    },
+    "B-03": {
+      "url": "http://localhost:5173/vue-news/news",
+      "shown": "EMPTY",
+      "spinner": false,
+      "bodyText": "News | Ask | Jobs"
+    },
+    "B-04": {
+      "at600ms": {
+        "url": "http://localhost:5173/vue-news/jobs",
+        "shown": "jobs"
+      },
+      "at3100ms": {
+        "url": "http://localhost:5173/vue-news/jobs",
+        "shown": "ask"
+      }
+    },
+    "B-05": {
+      "url": "http://localhost:5173/vue-news/news",
+      "shown": "ask",
+      "spinnerAfter3500ms": true
+    },
+    "B-06": {
+      "A": "Ask HN: How did you convince family and friends to join your XMPP/Matrix server?",
+      "B": "Ask HN: What in the world is taking Ubuntu so long?",
+      "duringLoading": "Ask HN: How did you convince family and friends to join your XMPP/Matrix server?",
+      "spinnerDuringLoading": false,
+      "after": "Ask HN: What in the world is taking Ubuntu so long?"
+    },
+    "B-06a": {
+      "url": "http://localhost:5173/vue-news/item/50393105",
+      "shownTitle": "Ask HN: How did you convince family and friends to join your XMPP/Matrix server?",
+      "expected": "Ask HN: What in the world is taking Ubuntu so long?",
+      "itemRequests": [
+        "item/50405250.json"
+      ]
+    },
+    "B-07": {
+      "hasUndefinedText": true,
+      "hasUserUndefinedLink": true
+    },
+    "B-08": {
+      "text": "News | Ask | Jobs Posted undefined",
+      "console": [
+        "[Vue warn]: Error in render: \"TypeError: Cannot read properties of null (reading 'user')\"",
+        "TypeError: Cannot read properties of null (reading 'user')"
+      ]
+    },
+    "B-09": {
+      "text": "News | Ask | Jobs"
+    },
+    "B-10": {
+      "scrollBefore": 800,
+      "scrollAfterBack": 0,
+      "listRequests": 2,
+      "requests": [
+        "ask/1.json",
+        "item/50360947.json",
+        "ask/1.json"
+      ]
+    },
+    "B-11": {
+      "fontFamily": "\"Font Awesome 5 Pro\"",
+      "width": 35
+    }
+  }
+}

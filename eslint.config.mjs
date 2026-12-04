@@ -1,25 +1,7 @@
-import js from '@eslint/js';
-import pluginVue from 'eslint-plugin-vue';
-import globals from 'globals';
+// @ts-check
+import withNuxt from './.nuxt/eslint.config.mjs'
 
-export default [
-  js.configs.recommended,
-  ...pluginVue.configs['flat/vue2-essential'],
-  { ignores: ['dist/**', 'node_modules/**', 'assets/**'] },
-  {
-    files: ['src/**/*.{js,vue}'],
-    languageOptions: {
-      ecmaVersion: 'latest',
-      sourceType: 'module',
-      globals: { ...globals.browser },
-    },
-  },
-  {
-    files: ['vite.config.js', 'eslint.config.mjs'],
-    languageOptions: {
-      ecmaVersion: 'latest',
-      sourceType: 'module',
-      globals: { ...globals.node },
-    },
-  },
-];
+export default withNuxt({
+  // 기존 앱 측정용 스크립트와 수집한 API 응답은 앱 코드가 아니므로 검사하지 않습니다.
+  ignores: ['tests/baseline/**', 'tests/fixtures/**'],
+})

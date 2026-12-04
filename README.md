@@ -1,24 +1,283 @@
 # vue-news
 
-해커뉴스(Hacker News) API로 뉴스, Ask HN, Jobs 리스트를 보여주는 Vue 앱.
+Hacker News의 기술 뉴스(News), 커뮤니티 질문(Ask), 채용 정보(Jobs)를 탐색하는 웹 서비스입니다.
+2021년에 만든 Vue 2 SPA를 **Nuxt 4 + TypeScript로 재구현**하면서, 기존 앱에서 실제로 재현한 사용자 문제를 해결했습니다.
 
-## 스택
+> 이 프로젝트는 티피씨(TPC) 웹 프론트엔드 개발자 채용 과제(AI 활용 자유 주제)로 진행했습니다.
+> 요구사항과 수용 기준은 [`docs/spec.md`](docs/spec.md), 검증 결과는 [`docs/verification.md`](docs/verification.md)에 있습니다.
 
-Vue 2.7 + Vue Router 3 + Vuex 3. axios로 [HN API](https://api.hnpwa.com)에서 데이터 받아와서 리스트로 뿌려주고, vue-router로 상세 화면 이동.
+## 1. 해결한 문제
 
-빌드는 Vite, 패키지 매니저는 pnpm.
+개발자가 게시글을 탐색할 때, 네트워크 실패나 빠른 조작이 있어도 **잘못된 정보를 보지 않고**, 게시글을 확인한 뒤에도 **탐색 맥락을 잃지 않도록** 하는 것이 목표였습니다.
 
-## 실행
+기존 앱에서 같은 조건(저장된 응답 + 지연·실패 주입)으로 재현한 문제와 개선 결과입니다.
 
+| 상황 | 기존 Vue 2 앱 | 개선된 Nuxt 4 앱 |
+|---|---|---|
+| Ask 요청이 실패함 | URL은 `/ask`인데 **News 목록이 표시됨** | 오류 안내와 재시도 버튼 |
+| Ask 직후 Jobs 선택, Ask 응답이 늦게 도착 | Jobs 화면이 **Ask 목록으로 바뀜** | Jobs 목록 유지 |
+| Ask 직후 News로 복귀 | News 화면에 Ask 목록, **스피너가 끝나지 않음** | News 목록, 로딩 종료 |
+| 첫 진입 시 요청 실패 | 빈 화면 | 오류 안내와 재시도 |
+| 다른 게시글로 이동 | **이전 게시글이 잠시 표시됨**, `undefined` 노출 | 로딩 표시 후 새 게시글 |
+| 존재하지 않는 게시글, 잘못된 주소 | 렌더 오류 또는 빈 화면 | 안내 화면과 HTTP 404 |
+| 목록 → 상세 → 뒤로가기 | 목록을 다시 요청하고 스크롤이 맨 위로 | 요청 없이 즉시 표시, 위치와 포커스 복원 |
+| 외부 HTML 본문 | 검증 없이 `v-html` | 서버에서 allowlist sanitize |
+| 모바일 터치 영역 (375×667) | 탭 18px, 제목 17px | 44px 이상 |
+
+추가로 무한 스크롤(카테고리별 최대 10페이지)과 목록 순번 표시를 구현했습니다.
+
+## 2. 작업 범위 구분
+
+| 시기 | 작업 | 위치 |
+|---|---|---|
+| 2021-08 | Vue 2 앱 원본 작성 (Vue CLI) | `legacy-vue2` 태그 이전 커밋 |
+| 2023-05 | GitHub Pages 배포, README | 〃 |
+| 2026-08 | 빌드 도구를 Vue CLI에서 Vite로 전환, 서브패스 라우팅 수정 (앱 로직은 2021년 그대로) | `legacy-vue2` 태그(`023123c`) |
+| **2026-12 (이번 과제)** | 분석, 스펙 작성, Nuxt 4 재구현, 개선, 검증 | `legacy-vue2` 이후 커밋 전체 (`e185579`부터) |
+
+기존 앱은 다음 명령으로 확인할 수 있습니다.
+
+```bash
+git checkout legacy-vue2
 ```
+
+## 3. 구조 비교
+
+### 3.1 기존 Vue 2 앱의 데이터 흐름
+
+```mermaid
+flowchart LR
+    subgraph Browser["브라우저 (Vue 2 SPA)"]
+        Router["routes/index.js<br/>beforeEnter 가드 3개<br/>(카테고리마다 복사)"]
+        Bus(("utils/bus.js<br/>Event Bus"))
+        Store["store/ (Vuex)<br/>state.list 하나를<br/>세 카테고리가 공유"]
+        Api["api/index.js<br/>axios"]
+        Views["views/<br/>News · Ask · Jobs · Item · User"]
+        Mixin["mixins/ListMixin<br/>mounted에서 스피너 종료"]
+        Spinner["App.vue 전역 스피너"]
+    end
+    HN[("HNPWA API")]
+
+    Router -- "① start:spinner" --> Bus
+    Router -- "② dispatch FETCH_LIST" --> Store
+    Store --> Api --> HN
+    Store -- "③ state.list" --> Views
+    Views --- Mixin
+    Mixin -- "④ end:spinner" --> Bus
+    Bus --> Spinner
+
+    classDef problem fill:#fde2e2,stroke:#c0392b,color:#000
+    class Store,Bus,Api problem
+```
+
+> 붉은색: 아래 문제가 생긴 지점입니다.
+
+구조에서 생긴 문제는 다음과 같습니다.
+- **세 카테고리가 `state.list` 하나를 공유합니다.** 늦게 도착한 응답이 현재 화면을 덮어쓰고, 실패하면 이전 카테고리 목록이 그대로 남습니다.
+- **스피너의 시작(라우터)과 종료(View의 mixin)가 Event Bus로 분리되어 있습니다.** 화면 이동이 취소되면 종료 이벤트가 오지 않아 스피너가 남습니다.
+- **오류를 `console.log`로만 처리합니다.** 화면에 실패를 알리거나 다시 시도할 방법이 없습니다.
+- 브라우저가 외부 API를 직접 호출하고, 받은 HTML을 그대로 렌더링합니다.
+
+### 3.2 개선된 Nuxt 4 앱의 데이터 흐름
+
+```mermaid
+flowchart LR
+    subgraph App["app/ (SSR + 브라우저)"]
+        Pages["pages/<br/>[category] · item/[id] · user/[id]"]
+        Query["composables/<br/>useStoriesQuery 등"]
+        Cache[("TanStack Query 캐시<br/>키: ['stories', 카테고리]<br/>60초 유지")]
+        UI["components/<br/>QueryState: 로딩·오류·빈 상태<br/>StoryListFooter: 무한 스크롤"]
+        Pinia[("Pinia browse store<br/>탐색 맥락만 저장")]
+    end
+    subgraph Server["server/ (Nitro BFF)"]
+        Route["api/<br/>stories · items · users"]
+        Client["utils/hn-client<br/>10초 타임아웃"]
+        Check["utils/normalize (zod 검증)<br/>utils/sanitize (HTML)"]
+    end
+    HN[("HNPWA API")]
+    FX[("tests/fixtures<br/>저장된 응답")]
+
+    Pages --> Query --> Cache
+    Pages --> UI
+    Pages --> Pinia
+    Cache -- "useRequestFetch" --> Route
+    Route --> Client
+    Client -- "live (기본값)" --> HN
+    Client -. "fixture 모드 (개발·검증)" .-> FX
+    Route --> Check
+
+    classDef solved fill:#e3f6ec,stroke:#1e8449,color:#000
+    class Cache,UI,Check solved
+```
+
+> 초록색: 기존 구조의 문제(붉은색)를 해결한 지점입니다.
+
+같은 문제를 구조로 해결했습니다.
+- **쿼리 키에 카테고리를 넣어 캐시를 분리합니다.** 화면은 현재 카테고리의 키만 구독하므로, 늦게 도착한 다른 카테고리 응답은 화면에 나타나지 않습니다.
+- **로딩, 오류, 재시도 상태를 쿼리 상태에서 파생합니다.** 시작과 종료를 따로 호출하는 코드가 없어서 로딩이 끝나지 않는 경로 자체가 없습니다.
+- **외부 API 호출, 응답 검증, HTML sanitize를 서버(BFF) 한 곳에서 처리합니다.** 브라우저에는 검증된 데이터만 전달됩니다.
+- **서버 데이터는 TanStack Query에만, 화면 간 탐색 맥락(마지막으로 본 목록, 선택한 게시글)은 Pinia에만 둡니다.** 같은 데이터를 두 곳에서 관리하지 않습니다.
+
+### 3.3 디렉터리 구조
+
+```text
+기존 (Vue 2, legacy-vue2)                 개선 (Nuxt 4)
+src/                                      app/
+├─ routes/index.js   라우트 + 데이터 요청  ├─ pages/            파일 기반 라우팅
+│                                         │  ├─ [category].vue  News/Ask/Jobs 한 페이지 + validate
+├─ views/            화면 6개             │  ├─ item/[id].vue
+│  ├─ NewsView/AskView/JobsView (동일)    │  └─ user/[id].vue
+│  ├─ ItemView, UserView                  ├─ error.vue         404 화면
+│  └─ ListView, CreateListView (미사용)   ├─ components/       QueryState, StoryListItem,
+├─ components/       ListItem, TollBar,   │                    StoryListFooter, AppHeader, UserIcon
+│                    UserProfile, Spinner ├─ composables/      쿼리, 화면 끝 감지, 404 상태 코드
+├─ store/            Vuex (서버 데이터)   ├─ stores/browse.ts  Pinia (탐색 맥락만)
+├─ mixins/ListMixin  스피너 종료          ├─ plugins/          TanStack Query SSR, 오류 직렬화
+├─ utils/bus.js      Event Bus            └─ utils/            링크 규칙, 오류 변환
+└─ api/index.js      axios 직접 호출      server/              BFF
+                                          ├─ api/              stories, items, users
+                                          └─ utils/            hn-client, normalize(zod), sanitize
+                                          shared/              앱과 서버가 함께 쓰는 타입, 규칙
+                                          tests/
+                                          ├─ unit/             Vitest
+                                          ├─ e2e/              Playwright (fixture)
+                                          ├─ e2e-real/         Playwright (실제 API)
+                                          ├─ baseline/         기존 앱 기준선 측정
+                                          └─ fixtures/         저장된 응답, 합성 데이터
+```
+
+## 4. 기술 스택과 선택 이유
+
+| 기술 | 선택 이유 |
+|---|---|
+| Nuxt 4 (SSR) + Nitro 서버 라우트 | 직접 접근과 새로고침에서 완성된 화면 제공, 응답 검증과 sanitize를 서버 한 곳에서 처리 |
+| TypeScript (strict) | 외부 데이터의 누락 필드를 컴파일 단계에서 드러냄. 서버 응답 타입이 클라이언트까지 자동 추론됨 |
+| TanStack Vue Query | 카테고리별 캐시 분리, 60초 캐시, 재시도, 무한 스크롤 페이지 관리를 선언적으로 처리 |
+| Pinia | 화면 사이에서 공유하는 탐색 맥락만 저장. 서버 데이터는 저장하지 않음 |
+| zod (서버 전용) | HNPWA가 잘못된 요청에도 HTTP 200과 HTML을 반환하는 것을 확인해, 응답 형식 검증을 필수로 둠 |
+| sanitize-html (서버 전용) | 외부 HTML을 allowlist(p, a, i, pre, code)로 정리. 서버와 클라이언트 결과가 같아 하이드레이션이 안정적 |
+| Vitest, Playwright | 순수 로직은 단위 테스트, 사용자 흐름과 실패·지연 상황은 E2E |
+
+검토 후 도입하지 않은 기술도 있습니다.
+- **Tailwind CSS**: 모바일 측정 결과 수정 범위가 터치 영역 정도로 작아서 scoped CSS로 해결했습니다.
+- **Vuetify `v-infinite-scroll`**: Vuetify 전체 설치가 필요하고, TanStack Query와 별도로 로딩 상태를 관리하게 되어 직접 구현했습니다.
+
+## 5. 실행 방법
+
+### 요구 환경
+- Node.js `^22.22.3`, `^24.15.0` 또는 `>=26.0.0`
+- pnpm 10
+
+### 설치
+
+```bash
 pnpm install
+```
+
+### 실행
+
+실제 HNPWA API를 사용합니다.
+
+```bash
 pnpm dev
 ```
 
-## 빌드
+저장된 응답(fixture)을 사용합니다. 네트워크나 외부 API 상태와 관계없이 같은 화면을 볼 수 있습니다.
 
+```bash
+pnpm dev:fixture
 ```
+
+프로덕션 빌드로 실행할 수도 있습니다.
+
+```bash
 pnpm build
 ```
 
-`dist/`에 결과물이 나온다. 배포는 이 내용을 리포 루트로 복사해서 커밋하는 방식(GitHub Pages가 루트를 그대로 서빙).
+```bash
+pnpm preview:fixture
+```
+
+브라우저에서 `http://localhost:3000`에 접속합니다.
+
+### fixture 모드란
+
+**외부 API 대신 저장해 둔 응답 파일로 앱을 실행하는 개발·검증용 모드**입니다. 실제 사용자에게 제공하는 기능이 아니며, 운영 기본값은 `live`입니다.
+- 2026-12-04에 수집한 실제 HNPWA 응답(`tests/fixtures/hn`)을 사용합니다. 응답 검증, 정규화, sanitize는 실제 모드와 같은 코드를 지납니다.
+- 쿠키 `hn-scenario`로 실패와 지연을 주입할 수 있어, 실제 API로는 원할 때 만들 수 없는 상황을 재현합니다. 서버 단계에서 적용되므로 SSR 첫 진입 실패도 재현됩니다.
+- 운영 영향이 없도록, 쿠키는 fixture 모드에서만 읽고 저장된 응답 파일은 배포 결과물에 포함되지 않습니다.
+
+## 6. 핵심 기능 확인 방법
+
+`pnpm dev:fixture`로 실행한 뒤 다음 흐름을 확인합니다.
+
+1. News → Ask → Jobs를 빠르게 바꿔도 선택한 카테고리 목록만 표시됩니다.
+2. 목록 끝까지 스크롤하면 다음 페이지가 이어 붙고, 순번이 이어집니다.
+3. 텍스트형 게시글(예: Ask 목록)에 들어갔다가 뒤로가기를 하면, 요청 없이 이전 위치와 포커스로 돌아옵니다.
+
+**실패와 지연을 직접 확인하려면** 브라우저 개발자 도구 콘솔에서 쿠키를 설정한 뒤 화면을 이동합니다.
+
+```js
+document.cookie = 'hn-scenario=ask=500; path=/'           // Ask 목록 요청 실패
+document.cookie = 'hn-scenario=ask=delay:3000; path=/'    // Ask 응답 3초 지연
+document.cookie = 'hn-scenario=news/2=500; path=/'        // News 2페이지만 실패 (무한 스크롤)
+document.cookie = 'hn-scenario=; path=/; max-age=0'       // 해제
+```
+
+규칙은 `대상=동작`이고, 동작은 `500`, `timeout`, `invalid`, `empty`, `null`, `delay:<ms>`입니다. 자세한 형식은 `server/utils/fixture-scenario.ts`에 있습니다.
+
+## 7. 테스트
+
+```bash
+pnpm typecheck && pnpm lint && pnpm test
+```
+
+E2E는 프로덕션 빌드를 fixture 모드로 실행해 검증합니다. 처음 한 번은 Playwright 브라우저를 설치해야 합니다.
+
+```bash
+pnpm exec playwright install chromium
+```
+
+```bash
+pnpm test:e2e
+```
+
+실제 HNPWA API 대상 스모크 테스트는 외부 요청이 발생하므로 따로 실행합니다.
+
+```bash
+pnpm test:e2e:real
+```
+
+**최근 결과 (2026-12-04)**: 수용 기준 68개 중 67개 자동 테스트 통과(1개는 직접 확인 대상), 단위 테스트 88개, E2E 65개(데스크톱, 모바일) 통과. 반복 실행에서 원인을 특정하지 못한 간헐 실패가 1회 있었고, 이후 625회 반복에서는 재현되지 않았습니다. 자세한 내용은 [`docs/verification.md`](docs/verification.md)에 있습니다.
+
+> 테스트는 Linux(Node 22) 환경에서 검증했습니다. Windows와 macOS에서는 실행하지 않았습니다.
+
+## 8. AI 활용 방식
+
+Claude Code와 협업했고, 다음 원칙으로 진행했습니다.
+- **스펙 우선**: 코드를 작성하기 전에 문제, 요구사항, 수용 기준을 정의했습니다. 커밋 메시지에 관련 요구사항 ID를 적었습니다.
+- **결정은 개발자가**: 렌더링 방식, 상태 관리 도구, 범위 변경(무한 스크롤, 순번 표시 등), 의존성 추가, 외부 요청, Git 작업은 모두 개발자 승인 후 진행했습니다.
+- **추론과 사실 구분**: 코드만 보고 추론한 문제는 기존 앱에서 재현한 뒤에 사실로 기록했습니다.
+- **검증의 실효성 확인**: 통과한 테스트가 실제로 결함을 잡는지, 구현을 일시적으로 제거하고 실패하는지 확인했습니다(변이 확인 21건).
+- **실수도 기록**: AI가 잘못 작성한 측정 방법과 테스트를 발견하고 수정한 과정도 개발 로그에 남겼습니다.
+
+커밋의 author는 개발자, committer는 Claude입니다. 대표적인 판단 사례는 [`docs/development-log.md`](docs/development-log.md)에 있습니다.
+
+## 9. 문서
+
+| 문서 | 내용 |
+|---|---|
+| [`docs/spec.md`](docs/spec.md) | 사용자 문제, 요구사항, 수용 기준, 결정 이력, 기존 앱 기준선 측정 |
+| [`docs/verification.md`](docs/verification.md) | 수용 기준별 검증 기록, 전후 비교, 변이 확인, 직접 확인 체크리스트 |
+| [`docs/development-log.md`](docs/development-log.md) | 핵심 의사결정 요약, AI 협업 사례 |
+| [`CLAUDE.md`](CLAUDE.md) | AI 협업 규칙 (구조, 상태 관리, 검증, 승인 범위) |
+| [`tests/baseline/README.md`](tests/baseline/README.md) | 기존 앱 기준선 측정 방법 |
+
+## 10. 남은 작업과 한계
+
+- Vercel 배포와 배포 URL 검증은 `main` 반영 후 진행합니다. 기존 GitHub Pages 공개 사이트는 중단했으므로, 그 전까지 공개 URL이 없습니다.
+- 공개 배포 시 BFF의 요청 제한, CDN 캐시는 적용하지 않았습니다.
+- 캐시가 만료되면 불러온 모든 페이지를 다시 요청합니다(최대 10회).
+- 무한 스크롤로 항목이 추가될 때 스크린리더에 추가 건수를 알리지 않습니다.
+- 상세 화면의 댓글 표시는 범위에서 제외했습니다.
+- 실제 모바일 기기, Windows, macOS 환경은 확인하지 않았습니다.

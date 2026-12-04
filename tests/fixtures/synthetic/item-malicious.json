@@ -1,0 +1,13 @@
+{
+  "id": 1,
+  "title": "Synthetic: malicious content",
+  "points": 1,
+  "user": "tester",
+  "time": 1794067587,
+  "time_ago": "1 hour ago",
+  "type": "ask",
+  "url": "item?id=1",
+  "comments_count": 0,
+  "comments": [],
+  "content": "<p>safe <i>italic</i> <a href=\"https://example.com/ok\" rel=\"opener\" target=\"_self\" onclick=\"window.__xss='onclick'\">ok link</a></p><script>window.__xss='script'</script><img src=\"x\" onerror=\"window.__xss='img'\"><iframe src=\"javascript:window.__xss='iframe'\"></iframe><style>body{display:none}</style><p><a href=\"javascript:window.__xss='href'\">js link</a> <a href=\"JaVaScRiPt:window.__xss='mixed-case'\">mixed case</a> <a href=\"data:text/html,x\">data link</a> <a href=\"//evil.example/x\">protocol relative</a></p><p onmouseover=\"window.__xss='attr'\">hover</p><pre><code>if (a &lt; b) return</code></pre><svg onload=\"window.__xss='svg'\"></svg>"
+}

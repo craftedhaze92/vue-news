@@ -1,0 +1,62 @@
+[
+  {
+    "id": 50405678,
+    "title": "They don't make 'em like that any more: Borland Turbo Pascal 7",
+    "points": 66,
+    "user": "andsoitis",
+    "time": 1794067587,
+    "time_ago": "2 hours ago",
+    "comments_count": 44,
+    "type": "link",
+    "url": "https://kevinboone.me/tpwin.html",
+    "domain": "kevinboone.me"
+  },
+  {
+    "id": 50404599,
+    "title": "The $8 Linux Computer (2022)",
+    "points": 110,
+    "user": "zenincognito",
+    "time": 1794060020,
+    "time_ago": "4 hours ago",
+    "comments_count": 48,
+    "type": "link",
+    "url": "http://thelittleengineerthatcould.blogspot.com/2022/12/the-8-linux-computer.html",
+    "domain": "thelittleengineerthatcould.blogspot.com"
+  },
+  {
+    "id": 9000001,
+    "title": "Synthetic: new story 1 on page 2",
+    "points": 1,
+    "user": "tester",
+    "time": 1794067587,
+    "time_ago": "1 hour ago",
+    "comments_count": 0,
+    "type": "link",
+    "url": "https://example.com/story-1",
+    "domain": "example.com"
+  },
+  {
+    "id": 9000002,
+    "title": "Synthetic: new story 2 on page 2",
+    "points": 1,
+    "user": "tester",
+    "time": 1794067587,
+    "time_ago": "1 hour ago",
+    "comments_count": 0,
+    "type": "link",
+    "url": "https://example.com/story-2",
+    "domain": "example.com"
+  },
+  {
+    "id": 9000003,
+    "title": "Synthetic: new story 3 on page 2",
+    "points": 1,
+    "user": "tester",
+    "time": 1794067587,
+    "time_ago": "1 hour ago",
+    "comments_count": 0,
+    "type": "link",
+    "url": "https://example.com/story-3",
+    "domain": "example.com"
+  }
+]
