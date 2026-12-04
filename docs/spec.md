@@ -474,3 +474,4 @@
 | N-2 | E2E와 실제 API 테스트 서버를 `--no-experimental-require-module`로 실행해 Vercel과 같은 조건을 상시 검증 (지원하지 않는 Node에서는 자동 제외) |
 | N-3 | 이후 작업은 개발자 지시에 따라 `main` 브랜치에서 진행 |
 | N-4 | pnpm 버전을 고정하지 않음(`packageManager` 삭제). 평가자가 임의의 pnpm이나 npm으로 실행할 수 있게 하기 위함. pnpm 11부터 `package.json`의 `"pnpm"` 필드를 읽지 않아 빌드 허용 목록을 `pnpm-workspace.yaml`로 옮기고, pnpm 9(`packages`), 10(`onlyBuiltDependencies`), 11 이상(`allowBuilds`)이 읽는 설정을 함께 둠. `engines.node`는 Nuxt 요구 범위이므로 유지 |
+| N-5 | `engines.node`의 상한 없는 범위(`>=26.0.0`)를 유지. Vercel 빌드에서 "새 Node 메이저 버전이 나오면 자동으로 올라간다"는 경고를 확인함(2026-12-04, 개발자 제공 빌드 로그). 범위는 Nuxt 4.7.1이 요구하는 값과 같고, 사례 23의 원인(require(esm) 의존)은 N-1로 제거했으며 E2E도 같은 조건(N-2)으로 실행하므로 유지함. 새 Node 메이저 버전이 나오면 그 버전으로 로컬 검사와 배포 URL 스모크 테스트를 다시 실행함 |
