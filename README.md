@@ -168,7 +168,17 @@ src/                                      app/
 
 ### 요구 환경
 - Node.js `^22.22.3`, `^24.15.0` 또는 `>=26.0.0`
-- pnpm 10
+- pnpm 10 (권장)
+
+npm으로도 실행할 수 있습니다. 잠금 파일이 없는 상태에서 `npm install`과 아래 검사를 모두 통과하는 것을 확인했습니다(npm 10.9.9, Node 22, 2026-12-04). npm을 쓸 때는 명령을 다음처럼 바꿉니다.
+
+| pnpm | npm |
+|---|---|
+| `pnpm install` | `npm install` |
+| `pnpm <스크립트>` (예: `pnpm dev:fixture`) | `npm run <스크립트>` (예: `npm run dev:fixture`) |
+| `pnpm exec <명령>` | `npx <명령>` |
+
+npm은 `pnpm-lock.yaml`을 읽지 않으므로 의존성을 새로 해석합니다. 확인 시점에는 주요 패키지 버전이 잠금 파일과 같았지만, 이후 새 버전이 나오면 달라질 수 있습니다. 검증한 버전 그대로 실행하려면 pnpm을 사용합니다.
 
 ### 설치
 

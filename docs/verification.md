@@ -166,6 +166,7 @@
 | Vercel 빌드 | 성공, Node 22.x 런타임, 운영 기본 모드 `live`, fixture 미포함 | 로컬 `NITRO_PRESET=vercel` |
 | 의존성 취약점 (`pnpm audit`) | 21건(높음 18, 보통 3). 모두 `tar`, `minimatch`이며 nitropack 빌드 도구 경유. 배포 서버 코드(`.output/server`)에 미포함이라 운영 노출 없음. 상위 패키지 업데이트 시 재점검 | npm 레지스트리 |
 | 깨끗한 clone에서 README 절차 (NFR-004) | 설치, typecheck, lint, 단위 88/88, E2E 65/65, `dev:fixture`, `build` + `preview:fixture` 성공. `pnpm dev`(실제 API)는 서버 기동만 확인. Playwright 브라우저 설치 명령은 오류 없이 끝났으나, 이 환경에는 브라우저가 미리 설치되어 있어 실제 내려받기는 확인하지 못함. Windows, macOS 미검증 | Linux, Node 22 (2026-12-04) |
+| npm으로 설치와 검사 (NFR-004) | `pnpm-lock.yaml`을 지운 복사본에서 `npm install` 성공(경고 0건), typecheck, lint, 단위 88/88, E2E 65/65 통과. 직접 의존성과 `nitropack`, `htmlparser2` 등 19개 패키지 버전이 pnpm 잠금 파일과 같음. 이후 새 버전이 나오면 npm 결과는 달라질 수 있음 | Linux, Node 22.23.5, npm 10.9.9 (2026-12-04) |
 | HNPWA 페이지 범위 (U-11) | News 10, Ask 2, Jobs 1페이지. 범위 밖은 HTTP 200과 빈 배열 | E-R |
 
 ## 6. 직접 확인 체크리스트
