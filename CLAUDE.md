@@ -27,6 +27,8 @@ Nuxt 4.7, Vue 3.5, TypeScript 5.9(strict), TanStack Vue Query 5, Pinia, zod(서�
 - Pinia에는 화면 간 탐색 맥락(`lastListCategory`, `lastSelectedItemId`)만 저장합니다.
 - 쿼리 키에는 화면을 구분하는 값(카테고리, ID)을 반드시 포함합니다. `placeholderData`로 다른 키의 데이터를 보여 주지 않습니다 (REQ-002).
 - BFF 호출에는 `useRequestFetch()`와 `retry: 0`을 사용합니다. 재시도 정책은 `app/plugins/vue-query.ts` 한 곳에서 관리합니다.
+- 무한 스크롤의 페이지 상태(다음 페이지, 요청 중, 오류)는 `useInfiniteQuery`에서만 가져옵니다. 컴포넌트에 별도 로딩 상태를 두지 않습니다 (H-1).
+- `refetch`, `fetchNextPage`를 사용자 조작으로 호출할 때는 `cancelRefetch: false`를 지정합니다. 기본값은 진행 중인 요청을 취소하고 다시 요청합니다.
 
 ## 코딩 규칙
 
@@ -50,6 +52,7 @@ pnpm typecheck && pnpm lint && pnpm test && pnpm test:e2e
 - Mock(fixture) 환경 결과와 실제 API 환경 결과를 구분해 기록합니다.
 - 회귀 테스트를 추가할 때는 결함을 다시 넣었을 때 실패하는지 확인합니다(변이 확인).
 - 목록 화면 확인은 개수가 아니라 해당 카테고리의 첫 제목으로 합니다. 개수는 이전 화면에서도 같을 수 있습니다.
+- 모바일 가로 넘침은 `window.innerWidth`가 아니라 설정한 뷰포트 폭과 비교합니다. 모바일 에뮬레이션에서는 내용이 넘치면 innerWidth도 커집니다.
 
 ## 작업 승인 범위
 
