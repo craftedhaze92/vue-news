@@ -11,7 +11,23 @@ const category = computed<Category>(() => {
   return isCategory(value) ? value : 'news'
 })
 
-const { data, error, isPending, isFetching, refetch, suspense } = useStoriesQuery(category)
+const {
+  data, error, isPending, isFetching, refetch, suspense,
+  fetchNextPage, hasNextPage, isFetchingNextPage, isFetchNextPageError,
+} = useStoriesQuery(category)
+
+/** 불러온 페이지를 이어 붙인 목록입니다. 페이지 사이의 중복 게시글은 한 번만 표시합니다 (AC-013-5). */
+const stories = computed(() => (data.value ? mergePages(data.value.pages) : undefined))
+
+/**
+ * 다음 페이지를 요청합니다 (REQ-013).
+ * cancelRefetch: false - 요청 중에 다시 호출되면 새 요청을 만들지 않고 진행 중인 요청을 사용합니다 (AC-013-9).
+ * 기본값(true)이면 진행 중인 요청을 취소하고 같은 페이지를 다시 요청합니다.
+ */
+function loadMore() {
+  if (!hasNextPage.value || isFetchingNextPage.value) return
+  void fetchNextPage({ cancelRefetch: false })
+}
 
 // SSR에서 데이터를 미리 조회해 HTML에 목록을 포함합니다. 실패해도 렌더링은 계속되고 오류 화면을 그립니다.
 onServerPrefetch(async () => {
@@ -37,13 +53,13 @@ async function restoreFocus(id: number) {
 onMounted(() => {
   const id = browse.takeSelectedItemId()
   if (id === null) return
-  if (data.value?.some(story => story.id === id)) {
+  if (stories.value?.some(story => story.id === id)) {
     void restoreFocus(id)
     return
   }
   // 캐시가 없으면 데이터가 도착한 뒤에 복원합니다.
-  const stop = watch(data, (stories) => {
-    if (!stories?.some(story => story.id === id)) return
+  const stop = watch(stories, (list) => {
+    if (!list?.some(story => story.id === id)) return
     stop()
     void restoreFocus(id)
   })
@@ -54,9 +70,9 @@ onMounted(() => {
   <QueryState
     :is-pending="isPending"
     :is-fetching="isFetching"
-    :error="error"
-    :has-data="data !== undefined"
-    :is-empty="data?.length === 0"
+    :error="isFetchNextPageError ? null : error"
+    :has-data="stories !== undefined"
+    :is-empty="stories?.length === 0"
     @retry="refetch({ cancelRefetch: false })"
   >
     <ul
@@ -64,13 +80,21 @@ onMounted(() => {
       class="story-list"
     >
       <StoryListItem
-        v-for="story in data"
+        v-for="story in stories"
         :key="story.id"
         :story="story"
         :highlighted="story.id === highlightedId"
         @select="browse.selectItem"
       />
     </ul>
+    <!-- 다음 페이지 실패는 목록 상단(D-8 안내)이 아니라 목록 끝에서 안내합니다 (AC-013-4). -->
+    <StoryListFooter
+      :has-items="(stories?.length ?? 0) > 0"
+      :has-next-page="hasNextPage"
+      :is-fetching-next-page="isFetchingNextPage"
+      :is-next-page-error="isFetchNextPageError"
+      @load-more="loadMore"
+    />
   </QueryState>
 </template>
 

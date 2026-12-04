@@ -18,14 +18,24 @@ export function trackApiCalls(page: Page): string[] {
   return calls
 }
 
+/** 브라우저가 보낸 BFF 요청을 쿼리 문자열까지 기록합니다. 예) `/api/stories/news?page=2` */
+export function trackApiUrls(page: Page): string[] {
+  const urls: string[] = []
+  page.on('request', (request) => {
+    const { pathname, search } = new URL(request.url())
+    if (pathname.startsWith('/api/')) urls.push(pathname + search)
+  })
+  return urls
+}
+
 /** 수집한 실제 HNPWA 응답을 읽습니다. */
 export function readFixture(path: string): unknown {
   return JSON.parse(readFileSync(new URL(`../fixtures/hn/${path}`, import.meta.url), 'utf8'))
 }
 
 /** fixture 목록의 제목 순서입니다. */
-export function fixtureTitles(category: string): string[] {
-  const raw = readFixture(`${category}/1.json`)
+export function fixtureTitles(category: string, page = 1): string[] {
+  const raw = readFixture(`${category}/${page}.json`)
   if (!Array.isArray(raw)) throw new Error(`fixture ${category} is not an array`)
   return raw.map((item: { title: string }) => item.title.trim())
 }
