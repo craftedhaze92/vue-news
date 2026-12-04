@@ -1,6 +1,7 @@
 # 검증 보고서
 
-- 기준 커밋: `99b3ddb` (2026-12-04, Phase 6 최종 코드 리뷰 반영 후)
+- 기준 커밋: `99b3ddb` (2026-12-04, Phase 6 최종 코드 리뷰 반영 후). 수용 기준별 표(2절)는 이 커밋 기준입니다.
+- 이후 배포 장애 수정(`35366af`)과 pnpm 설정 변경(`f47b533`)이 있었고, 제출 전 최종 점검(`d805666`, 2026-12-04)에서 깨끗한 clone으로 전체 검사를 다시 통과했습니다 (5절 "제출 전 최종 점검" 행).
 - 작성 방법: Vitest와 Playwright를 JSON 형식으로 실행하고, 테스트 이름에 표기한 AC ID로 `docs/spec.md`의 수용 기준과 연결해 표를 생성했습니다. 자동 테스트가 없는 AC는 통과로 채우지 않고 "직접 확인 필요"로 표시했습니다.
 - 검증 방법 표기: **U** 단위 테스트, **E-M** Playwright + fixture(프로덕션 빌드, 데스크톱 1280×720), **E-M 모바일** 375×667 터치 에뮬레이션, **E-R** 실제 HNPWA API, **B** 직접 브라우저 확인
 
@@ -168,6 +169,7 @@
 | 깨끗한 clone에서 README 절차 (NFR-004) | 설치, typecheck, lint, 단위 88/88, E2E 65/65, `dev:fixture`, `build` + `preview:fixture` 성공. `pnpm dev`(실제 API)는 서버 기동만 확인. Playwright 브라우저 설치 명령은 오류 없이 끝났으나, 이 환경에는 브라우저가 미리 설치되어 있어 실제 내려받기는 확인하지 못함. Windows, macOS 미검증 | Linux, Node 22 (2026-12-04) |
 | npm으로 설치와 검사 (NFR-004) | `pnpm-lock.yaml`을 지운 복사본에서 `npm install` 성공(경고 0건), typecheck, lint, 단위 88/88, E2E 65/65 통과. 직접 의존성과 `nitropack`, `htmlparser2` 등 19개 패키지 버전이 pnpm 잠금 파일과 같음. 이후 새 버전이 나오면 npm 결과는 달라질 수 있음 | Linux, Node 22.23.5, npm 10.9.9 (2026-12-04) |
 | pnpm 버전별 설치와 검사 (N-4) | `pnpm install --frozen-lockfile` 후 typecheck, lint, 단위 88/88, E2E 65/65: 9.15.9, 12.26.0 통과. 10.34.9, 11.29.0은 최종 설정에서 설치 성공, 검사는 `packages` 항목을 넣기 전 설정에서 통과. 네 버전 모두 잠금 파일 변경 없음. 11·12는 오늘 공개된 하위 패키지 6개 때문에 24시간 정책(`minimumReleaseAge`)에 걸려 이 정책만 끄고 확인함. 설정 이전 상태에서는 11·12가 빌드 스크립트 차단(`ERR_PNPM_IGNORED_BUILDS`)으로, 9는 `packages` 누락으로 설치 실패. 변경(`f47b533`) 후 Vercel 재배포에서 배포 URL 스모크 5/5 통과(2026-12-04 23:49 UTC). Vercel 빌드 로그(개발자 제공): 잠금 파일 형식만으로는 9~12 중 하나로 정하지 못해 프로젝트 생성일 기준으로 pnpm 10.28.0 사용, 잠금 파일 변경 없이 설치 | Linux, Node 22.23.5 (2026-12-04) |
+| 제출 전 최종 점검 | GitHub main(`d805666`)을 새로 clone: `pnpm install --frozen-lockfile` 성공, typecheck, lint, 단위 88/88, E2E 65/65 통과. README 절차 `dev:fixture`, `build` + `preview:fixture` 기동과 실패 주입 쿠키 동작 확인. 배포 URL(2026-12-04 23:59 UTC): 스모크 5/5, 목록 3종과 BFF 200, 없는 게시글·경로 404, `/` → `/news` 307, 운영에서 `hn-scenario` 쿠키 무시. `pnpm audit` 21건(`tar`, `minimatch`)으로 이전 점검과 같고 서버 결과물에 미포함 | Linux, Node 22.23.5, pnpm 10.28.0 / E-R (Vercel) |
 | HNPWA 페이지 범위 (U-11) | News 10, Ask 2, Jobs 1페이지. 범위 밖은 HTTP 200과 빈 배열 | E-R |
 
 ## 6. 직접 확인 체크리스트
