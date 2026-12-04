@@ -31,6 +31,9 @@ test.describe('REQ-013 목록 무한 스크롤', () => {
     await expect(stories(page)).toHaveCount(60)
     await expect(page.locator('.story .title').first()).toHaveText(NEWS_PAGE1_FIRST)
     await expect(page.locator('.story .title').nth(30)).toHaveText(fixtureTitles('news', 2)[0] ?? '')
+    // 순번은 이어 붙인 페이지에서도 이어집니다 (AC-001-4).
+    await expect(page.locator('.story .rank').nth(30)).toHaveText('31')
+    await expect(page.locator('.story .rank').last()).toHaveText('60')
     expect(urls).toEqual(['/api/stories/news?page=2'])
   })
 
@@ -120,6 +123,8 @@ test.describe('REQ-013 목록 무한 스크롤', () => {
     await expect(stories(page)).toHaveCount(33)
     const ids = await stories(page).evaluateAll(els => els.map(el => el.getAttribute('data-story-id')))
     expect(new Set(ids).size).toBe(ids.length)
+    // 중복을 제거한 뒤의 순서로 번호를 매기므로 건너뛰는 번호가 없습니다 (AC-001-4).
+    expect(await page.locator('.story .rank').allInnerTexts()).toEqual(Array.from({ length: 33 }, (_, i) => String(i + 1)))
     await expect(footer(page)).toHaveText('마지막 게시글입니다.')
   })
 

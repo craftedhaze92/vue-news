@@ -17,7 +17,7 @@ test.describe('REQ-001 카테고리 목록 조회', () => {
   test('AC-001-2 각 항목에 점수, 제목, 경과 시간, 작성자(또는 도메인)를 표시한다', async ({ page }) => {
     await page.goto('/news')
     const first = page.locator('.story').first()
-    await expect(first.locator('.points')).toHaveText('66')
+    await expect(first.locator('.rank')).toHaveText('1')
     await expect(first.locator('.title')).toHaveText('They don\'t make \'em like that any more: Borland Turbo Pascal 7')
     await expect(first.locator('.meta')).toHaveText('2 hours ago by andsoitis')
 
@@ -26,14 +26,18 @@ test.describe('REQ-001 카테고리 목록 조회', () => {
     await expect(page.locator('.story').first().locator('.meta')).toHaveText('a day ago by up.codes')
   })
 
-  test('AC-008-2 점수가 없는 Jobs 게시글은 점수를 표시하지 않고, 다른 게시글은 점수를 표시한다', async ({ page }) => {
-    await page.goto('/jobs')
-    await expect(page.locator('.story .points').first()).toHaveText('')
-
+  test('AC-001-4 모든 목록에서 점수 대신 순번을 1부터 표시한다', async ({ page }) => {
+    for (const category of ['news', 'ask', 'jobs']) {
+      await page.goto(`/${category}`)
+      const ranks = await page.locator('.story .rank').allInnerTexts()
+      expect(ranks).toEqual(Array.from({ length: 30 }, (_, i) => String(i + 1)))
+    }
+    // 목록에는 점수(첫 News 항목 66점)가 표시되지 않습니다.
     await page.goto('/news')
-    await expect(page.locator('.story .points').first()).toHaveText('66')
+    await expect(page.locator('.story').first()).not.toContainText('66')
+  })
 
-    // Jobs 상세에도 "points"가 표시되지 않습니다.
+  test('AC-008-2 점수가 없는 Jobs 게시글은 상세에서 점수를 표시하지 않는다', async ({ page }) => {
     await page.goto('/item/50395043')
     await expect(page.locator('.byline')).toContainText('a day ago')
     await expect(page.locator('.byline')).not.toContainText('points')

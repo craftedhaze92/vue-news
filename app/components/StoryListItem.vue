@@ -3,6 +3,8 @@ import type { Story } from '#shared/types/hn'
 
 const props = defineProps<{
   story: Story
+  /** 목록 순번입니다(1부터). 점수 대신 표시하며, 이어 붙인 페이지에서도 이어집니다 (AC-001-4, I-2). */
+  rank: number
   /** 목록으로 돌아왔을 때 마지막으로 선택했던 항목인지 여부입니다 (AC-011-7). */
   highlighted?: boolean
 }>()
@@ -21,11 +23,8 @@ const bylineText = computed(() => props.story.user ?? props.story.domain ?? '')
     :class="{ highlighted }"
     :data-story-id="story.id"
   >
-    <!-- 점수가 없는 게시글(Jobs)은 영역만 유지하고 숫자를 표시하지 않습니다. 0점으로 오해하지 않게 합니다 (AC-008-2). -->
-    <div class="points">
-      <template v-if="story.points !== null">
-        {{ story.points }}
-      </template>
+    <div class="rank">
+      {{ rank }}
     </div>
     <div>
       <p class="title">
@@ -79,7 +78,7 @@ const bylineText = computed(() => props.story.user ?? props.story.domain ?? '')
   background-color: #eef8f3;
 }
 
-.points {
+.rank {
   flex: 0 0 64px;
   display: flex;
   align-items: center;

@@ -41,7 +41,7 @@ watch(category, value => browse.visitList(value), { immediate: true })
  * 목록으로 돌아왔을 때 마지막으로 선택한 게시글 링크에 포커스를 복원합니다 (AC-011-7).
  * 스크롤 위치는 라우터(Nuxt 기본 scrollBehavior)가 복원하므로 포커스는 preventScroll로 옮깁니다.
  */
-const listRef = useTemplateRef<HTMLUListElement>('list')
+const listRef = useTemplateRef<HTMLOListElement>('list')
 const highlightedId = ref<number | null>(null)
 
 async function restoreFocus(id: number) {
@@ -75,18 +75,20 @@ onMounted(() => {
     :is-empty="stories?.length === 0"
     @retry="refetch({ cancelRefetch: false })"
   >
-    <ul
+    <!-- 순서 있는 목록입니다. 보조기기에도 순서가 전달되고, 순번은 중복 제거 후의 순서를 따릅니다 (AC-001-4). -->
+    <ol
       ref="list"
       class="story-list"
     >
       <StoryListItem
-        v-for="story in stories"
+        v-for="(story, index) in stories"
         :key="story.id"
         :story="story"
+        :rank="index + 1"
         :highlighted="story.id === highlightedId"
         @select="browse.selectItem"
       />
-    </ul>
+    </ol>
     <!-- 다음 페이지 실패는 목록 상단(D-8 안내)이 아니라 목록 끝에서 안내합니다 (AC-013-4). -->
     <StoryListFooter
       :has-items="(stories?.length ?? 0) > 0"
