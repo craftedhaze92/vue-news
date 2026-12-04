@@ -3,8 +3,9 @@
  *
  * 쿠키 `hn-scenario`에 `대상=동작` 규칙을 쉼표로 나열합니다.
  * - 대상: HNPWA 경로의 앞부분. 예) `news`, `ask`, `item`, `item/50405250`
- * - 동작: `500`, `timeout`, `invalid`, `empty`, `null`, `delay:<ms>`. `+`로 여러 개를 연결합니다.
- * 예) `ask=delay:2000+500,item=null`
+ * - 동작: `500`, `timeout`, `invalid`, `empty`, `null`, `delay:<ms>`, `synthetic:<이름>`. `+`로 여러 개를 연결합니다.
+ *   `synthetic:<이름>`은 tests/fixtures/synthetic/<이름>.json(테스트용 합성 데이터)을 반환합니다.
+ * 예) `ask=delay:2000+500,item=null`, `item/1=synthetic:item-malicious`
  *
  * 쿠키를 사용하는 이유: 브라우저가 보내는 요청과 SSR 중 서버 내부에서 일어나는 요청에
  * 같은 규칙을 적용하기 위해서입니다. SSR 내부 요청은 Playwright가 가로챌 수 없습니다.
@@ -17,6 +18,8 @@ export type ScenarioOutcome = 'status500' | 'timeout' | 'invalid' | 'empty' | 'n
 export interface ScenarioRule {
   delayMs: number
   outcome: ScenarioOutcome | null
+  /** 합성 fixture 이름입니다. 파일 경로 조작을 막기 위해 영문 소문자, 숫자, `-`만 허용합니다. */
+  synthetic: string | null
 }
 
 const OUTCOMES: Record<string, ScenarioOutcome> = {
@@ -38,11 +41,15 @@ export function resolveScenario(cookie: string | undefined, hnPath: string): Sce
     if (hnPath !== target && !hnPath.startsWith(`${target}/`)) continue
     if (matched && matched.target.length >= target.length) continue
 
-    const rule: ScenarioRule = { delayMs: 0, outcome: null }
+    const rule: ScenarioRule = { delayMs: 0, outcome: null, synthetic: null }
     for (const action of actions.split('+')) {
       if (action.startsWith('delay:')) {
         const ms = Number(action.slice('delay:'.length))
         if (Number.isFinite(ms) && ms >= 0) rule.delayMs = ms
+      }
+      else if (action.startsWith('synthetic:')) {
+        const name = action.slice('synthetic:'.length)
+        if (/^[a-z0-9-]+$/.test(name)) rule.synthetic = name
       }
       else if (action in OUTCOMES) {
         rule.outcome = OUTCOMES[action] ?? null

@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { parseStoryList } from '../../server/utils/normalize'
+import { parseItem, parseStoryList, parseUser } from '../../server/utils/normalize'
 
 const fixture = (path: string): unknown =>
   JSON.parse(readFileSync(new URL(`../fixtures/hn/${path}`, import.meta.url), 'utf8'))
@@ -58,5 +58,46 @@ describe('parseStoryList', () => {
     ['id가 없는 항목', [{ title: 'no id' }]],
   ])('%s는 invalid_response 오류로 처리한다 (NFR-002)', (_label, raw) => {
     expect(kindOf(() => parseStoryList(raw))).toEqual({ kind: 'invalid_response' })
+  })
+})
+
+describe('parseItem', () => {
+  it('텍스트형 게시글: 원문 URL은 null이고 본문은 sanitize된 HTML이다 (AC-004-1, AC-004-5)', () => {
+    const item = parseItem(fixture('item/50405250.json'))
+
+    expect(item.id).toBe(50405250)
+    expect(item.externalUrl).toBeNull()
+    expect(item.contentHtml.startsWith('<p>')).toBe(true)
+    expect(item).not.toHaveProperty('comments')
+  })
+
+  it('외부 링크형 게시글: http(s) 원문 URL을 제공한다 (AC-004-5)', () => {
+    expect(parseItem(fixture('item/50405678.json')).externalUrl).toBe('https://kevinboone.me/tpwin.html')
+  })
+
+  it('외부 링크형이라도 http(s)가 아니면 원문 URL을 제공하지 않는다', () => {
+    expect(parseItem({ id: 1, domain: 'x.com', url: 'javascript:alert(1)' }).externalUrl).toBeNull()
+  })
+
+  it('본문이 없으면 빈 문자열이다 (AC-004-4)', () => {
+    expect(parseItem({ id: 1 }).contentHtml).toBe('')
+  })
+
+  it('HNPWA의 null 응답은 not_found로 처리한다 (AC-009-4)', () => {
+    expect(kindOf(() => parseItem(null))).toEqual({ kind: 'not_found' })
+  })
+
+  it('형식이 다르면 invalid_response로 처리한다 (NFR-002)', () => {
+    expect(kindOf(() => parseItem('Cannot read property \'apply\' of undefined'))).toEqual({ kind: 'invalid_response' })
+  })
+})
+
+describe('parseUser', () => {
+  it('실제 사용자 응답을 변환한다 (AC-005-1)', () => {
+    expect(parseUser(fixture('user/mtlynch.json'))).toEqual({ id: 'mtlynch', created: '9 years ago', karma: 15122 })
+  })
+
+  it('HNPWA의 null 응답은 not_found로 처리한다 (AC-009-5)', () => {
+    expect(kindOf(() => parseUser(null))).toEqual({ kind: 'not_found' })
   })
 })

@@ -16,6 +16,28 @@ export interface Story {
   domain: string | null
 }
 
+/** 게시글 상세입니다 (REQ-004). 댓글은 P1이므로 포함하지 않습니다 (F-3). */
+export interface ItemDetail {
+  id: number
+  title: string
+  points: number
+  user: string | null
+  timeAgo: string
+  commentsCount: number
+  /** 외부 링크형의 http(s) 원문 URL입니다. 텍스트형이면 null입니다 (AC-004-5). */
+  externalUrl: string | null
+  /** BFF에서 sanitize한 본문 HTML입니다 (REQ-010). 본문이 없으면 빈 문자열입니다. */
+  contentHtml: string
+}
+
+/** 사용자 정보입니다 (REQ-005). 기존 앱과 같은 범위만 제공합니다. */
+export interface UserProfile {
+  id: string
+  /** HNPWA가 제공하는 상대 시간 문자열입니다. 예) "9 years ago" */
+  created: string
+  karma: number
+}
+
 /**
  * BFF 오류 응답의 `data.kind` 값입니다.
  * - not_found: 리소스 없음. 재시도하지 않습니다 (REQ-009).

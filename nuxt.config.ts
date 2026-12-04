@@ -17,6 +17,7 @@ export default defineNuxtConfig({
     hnMode: 'live',
     hnApiBase: 'https://api.hnpwa.com/v0',
     hnFixtureDir: 'tests/fixtures/hn',
+    hnSyntheticDir: 'tests/fixtures/synthetic',
   },
 
   app: {

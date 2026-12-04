@@ -1,14 +1,10 @@
 import type { Story } from '#shared/types/hn'
+import { isSafeExternalUrl } from '#shared/utils/validation'
 
 export type StoryLink
   = | { kind: 'external', href: string }
     | { kind: 'internal', to: string }
     | { kind: 'none' }
-
-/** 외부로 여는 링크는 http(s)만 허용합니다. `javascript:` 등이 링크가 되지 않게 합니다. */
-export function isSafeExternalUrl(url: string): boolean {
-  return /^https?:\/\//i.test(url)
-}
 
 /**
  * 게시글 제목의 이동 규칙입니다 (REQ-003, spec 2.1절).
