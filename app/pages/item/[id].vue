@@ -1,0 +1,91 @@
+<script setup lang="ts">
+definePageMeta({
+  // 숫자가 아닌 ID는 API를 호출하지 않고 404 화면으로 보냅니다 (AC-009-3).
+  validate: route => isItemId(route.params.id),
+})
+
+const route = useRoute()
+// validate를 통과한 경우에만 렌더링되므로, 아래 기본값은 타입을 좁히기 위한 것입니다.
+const id = computed(() => {
+  const value = route.params.id
+  return isItemId(value) ? value : ''
+})
+
+const { data: item, error, isPending, isFetching, refetch, suspense } = useItemQuery(id)
+
+const setNotFoundStatus = useServerNotFoundStatus()
+onServerPrefetch(async () => {
+  await suspense()
+  setNotFoundStatus(error.value)
+})
+</script>
+
+<template>
+  <article class="item">
+    <QueryState
+      :is-pending="isPending"
+      :is-fetching="isFetching"
+      :error="error"
+      not-found-text="게시글을 찾을 수 없습니다."
+      @retry="refetch()"
+    >
+      <template v-if="item">
+        <header>
+          <h1>{{ item.title || '(제목 없음)' }}</h1>
+          <div class="byline">
+            <UserIcon />
+            <p>
+              <NuxtLink
+                v-if="item.user"
+                :to="`/user/${item.user}`"
+              >
+                {{ item.user }}
+              </NuxtLink>
+              <span v-if="item.timeAgo"> · {{ item.timeAgo }}</span>
+              <span> · {{ item.points }} points</span>
+            </p>
+          </div>
+          <p v-if="item.externalUrl">
+            <a
+              :href="item.externalUrl"
+              target="_blank"
+              rel="noopener noreferrer"
+            >원문 보기</a>
+          </p>
+        </header>
+        <!-- BFF에서 allowlist로 sanitize한 HTML만 렌더링합니다 (REQ-010, server/utils/sanitize.ts). -->
+        <!-- eslint-disable vue/no-v-html -->
+        <div
+          class="content"
+          v-html="item.contentHtml"
+        />
+        <!-- eslint-enable vue/no-v-html -->
+      </template>
+    </QueryState>
+  </article>
+</template>
+
+<style scoped>
+.item {
+  padding: 0 16px 24px;
+}
+
+h1 {
+  font-size: 1.4rem;
+}
+
+.byline {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.byline p {
+  margin: 0;
+  color: #555;
+}
+
+.content :deep(pre) {
+  overflow-x: auto;
+}
+</style>
