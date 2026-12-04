@@ -24,8 +24,9 @@ onServerPrefetch(async () => {
     :is-pending="isPending"
     :is-fetching="isFetching"
     :error="error"
+    :has-data="data !== undefined"
     :is-empty="data?.length === 0"
-    @retry="refetch()"
+    @retry="refetch({ cancelRefetch: false })"
   >
     <ul class="story-list">
       <StoryListItem

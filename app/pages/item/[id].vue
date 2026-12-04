@@ -26,8 +26,9 @@ onServerPrefetch(async () => {
       :is-pending="isPending"
       :is-fetching="isFetching"
       :error="error"
+      :has-data="item !== undefined"
       not-found-text="게시글을 찾을 수 없습니다."
-      @retry="refetch()"
+      @retry="refetch({ cancelRefetch: false })"
     >
       <template v-if="item">
         <header>

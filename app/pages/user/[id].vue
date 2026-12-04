@@ -25,8 +25,9 @@ onServerPrefetch(async () => {
       :is-pending="isPending"
       :is-fetching="isFetching"
       :error="error"
+      :has-data="user !== undefined"
       not-found-text="사용자를 찾을 수 없습니다."
-      @retry="refetch()"
+      @retry="refetch({ cancelRefetch: false })"
     >
       <div
         v-if="user"
