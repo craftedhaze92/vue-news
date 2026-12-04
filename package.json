@@ -17,7 +17,8 @@
     "typecheck": "nuxt typecheck",
     "lint": "eslint .",
     "test": "vitest run",
-    "test:e2e": "nuxt build && playwright test"
+    "test:e2e": "nuxt build && playwright test",
+    "test:e2e:real": "nuxt build && playwright test -c playwright.real.config.ts"
   },
   "dependencies": {
     "@pinia/nuxt": "1.0.3",

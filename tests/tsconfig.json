@@ -5,5 +5,5 @@
     // E2E의 page.evaluate 콜백은 브라우저에서 실행되므로 DOM 타입이 필요합니다.
     "lib": ["ESNext", "DOM", "DOM.Iterable"]
   },
-  "include": ["unit/**/*.ts", "e2e/**/*.ts", "../vitest.config.ts", "../playwright.config.ts"]
+  "include": ["unit/**/*.ts", "e2e/**/*.ts", "e2e-real/**/*.ts", "../vitest.config.ts", "../playwright.config.ts", "../playwright.real.config.ts"]
 }
