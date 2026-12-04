@@ -473,3 +473,4 @@
 | N-1 | `sanitize-html`(CommonJS)과 `htmlparser2`(ES Module 전용)를 Nitro `externals.inline`으로 서버 번들에 포함. 실행 환경의 require(esm) 지원 여부와 관계없이 동작하게 함. Vercel 프로젝트의 Node 버전을 올리는 방식은 실행 환경 설정에 의존하므로 택하지 않음 |
 | N-2 | E2E와 실제 API 테스트 서버를 `--no-experimental-require-module`로 실행해 Vercel과 같은 조건을 상시 검증 (지원하지 않는 Node에서는 자동 제외) |
 | N-3 | 이후 작업은 개발자 지시에 따라 `main` 브랜치에서 진행 |
+| N-4 | pnpm 버전을 고정하지 않음(`packageManager` 삭제). 평가자가 임의의 pnpm이나 npm으로 실행할 수 있게 하기 위함. pnpm 11부터 `package.json`의 `"pnpm"` 필드를 읽지 않아 빌드 허용 목록을 `pnpm-workspace.yaml`로 옮기고, pnpm 9(`packages`), 10(`onlyBuiltDependencies`), 11 이상(`allowBuilds`)이 읽는 설정을 함께 둠. `engines.node`는 Nuxt 요구 범위이므로 유지 |

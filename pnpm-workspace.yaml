@@ -1,0 +1,14 @@
+# pnpm 버전을 고정하지 않으므로 여러 메이저 버전이 읽는 설정을 함께 둡니다 (N-4).
+# - pnpm 9: 이 파일이 있으면 packages가 필요합니다.
+# - pnpm 10: onlyBuiltDependencies를 읽습니다.
+# - pnpm 11 이상: package.json의 "pnpm" 필드를 읽지 않고 allowBuilds를 읽습니다.
+packages:
+  - .
+onlyBuiltDependencies:
+  - esbuild
+  - unrs-resolver
+  - vue-demi
+allowBuilds:
+  esbuild: true
+  unrs-resolver: true
+  vue-demi: true
