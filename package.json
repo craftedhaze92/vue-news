@@ -9,10 +9,10 @@
   },
   "scripts": {
     "dev": "nuxt dev",
-    "dev:fixture": "NUXT_HN_MODE=fixture nuxt dev",
+    "dev:fixture": "nuxt dev --dotenv .env.fixture",
     "build": "nuxt build",
     "preview": "node .output/server/index.mjs",
-    "preview:fixture": "NUXT_HN_MODE=fixture node .output/server/index.mjs",
+    "preview:fixture": "node --env-file=.env.fixture .output/server/index.mjs",
     "postinstall": "nuxt prepare",
     "typecheck": "nuxt typecheck",
     "lint": "eslint .",
