@@ -32,9 +32,12 @@ ul {
   list-style: none;
 }
 
+/* 터치 영역 높이를 44px 이상 확보합니다 (AC-012-2). */
 a {
-  display: inline-block;
-  padding: 10px 12px;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 14px;
   color: #fff;
   text-decoration: none;
 }

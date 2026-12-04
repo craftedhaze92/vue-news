@@ -95,6 +95,12 @@ onServerPrefetch(async () => {
 
 h1 {
   font-size: 1.4rem;
+  overflow-wrap: anywhere;
+}
+
+/* 공백 없는 긴 URL이 화면 밖으로 넘치지 않게 합니다. 코드 블록은 아래에서 내부 스크롤로 처리합니다 (AC-012-3). */
+.content {
+  overflow-wrap: anywhere;
 }
 
 .byline {
@@ -106,6 +112,10 @@ h1 {
 .byline p {
   margin: 0;
   color: #555;
+}
+
+.byline a {
+  color: #35495e;
 }
 
 .content :deep(pre) {

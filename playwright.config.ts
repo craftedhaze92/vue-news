@@ -16,7 +16,15 @@ export default defineConfig({
     baseURL: `http://localhost:${PORT}`,
     trace: 'off',
   },
-  projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
+  projects: [
+    { name: 'chromium', use: { ...devices['Desktop Chrome'] }, testIgnore: /mobile\.spec\.ts/ },
+    {
+      // REQ-012: 375×667 모바일 뷰포트. 이 환경에는 Chromium만 설치되어 있어 기기 프리셋 대신 직접 지정합니다.
+      name: 'mobile',
+      use: { browserName: 'chromium', viewport: { width: 375, height: 667 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 },
+      testMatch: /mobile\.spec\.ts/,
+    },
+  ],
   webServer: {
     command: 'node .output/server/index.mjs',
     url: `http://localhost:${PORT}/news`,

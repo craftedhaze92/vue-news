@@ -85,15 +85,32 @@ const bylineText = computed(() => props.story.user ?? props.story.domain ?? '')
   color: #42b883;
 }
 
+.story > div:last-child {
+  flex: 1;
+  min-width: 0;
+}
+
 .title {
   margin: 0;
 }
 
+/* 제목 링크를 블록으로 만들어 터치 영역 높이를 44px 이상 확보합니다 (AC-012-2). */
 .title a {
+  display: block;
+  box-sizing: border-box;
+  min-height: 44px;
+  padding-top: 10px;
   color: #34495e;
+  overflow-wrap: anywhere;
 }
 
 .meta {
+  display: block;
+  padding-bottom: 8px;
   color: #828282;
+}
+
+.meta a {
+  color: #5a6b7b;
 }
 </style>
