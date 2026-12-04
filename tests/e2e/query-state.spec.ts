@@ -21,6 +21,38 @@ test.describe('REQ-006 로딩 상태', () => {
   })
 })
 
+test.describe('REQ-006 로딩 상태 종료', () => {
+  test('AC-006-2 성공, 실패, 빈 결과, 취소 모든 경우에 로딩 표시가 사라진다', async ({ page, context }) => {
+    const loading = page.getByRole('status')
+    await page.goto('/news')
+
+    // 빈 결과
+    await setScenario(context, 'ask=delay:500+empty')
+    await page.getByRole('link', { name: 'Ask', exact: true }).click()
+    await expect(loading).toBeVisible()
+    await expect(page.getByText('표시할 게시글이 없습니다.')).toBeVisible()
+    await expect(loading).toHaveCount(0)
+
+    // 실패
+    await setScenario(context, 'jobs=delay:500+500')
+    await page.getByRole('link', { name: 'Jobs', exact: true }).click()
+    await expect(loading).toBeVisible()
+    await expect(page.getByRole('alert')).toBeVisible({ timeout: 10_000 })
+    await expect(loading).toHaveCount(0)
+
+    // 취소(응답 전에 다른 카테고리로 이동) 후 성공
+    await context.clearCookies()
+    await page.goto('/news')
+    await setScenario(context, 'ask=delay:2000')
+    await page.getByRole('link', { name: 'Ask', exact: true }).click()
+    await expect(loading).toBeVisible()
+    await page.getByRole('link', { name: 'News', exact: true }).click()
+    await expect(page.locator('.story .title').first()).toHaveText(NEWS_FIRST)
+    await page.waitForTimeout(2500)
+    await expect(loading).toHaveCount(0)
+  })
+})
+
 test.describe('REQ-007 오류 안내 및 재시도', () => {
   test('AC-007-1, AC-002-4 Ask 요청이 실패하면 News 목록 대신 오류 안내와 재시도를 표시한다 (B-02)', async ({ page, context }) => {
     await setScenario(context, 'ask=500')

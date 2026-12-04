@@ -14,6 +14,18 @@ test.describe('REQ-001 카테고리 목록 조회', () => {
     })
   }
 
+  test('AC-001-2 각 항목에 점수, 제목, 경과 시간, 작성자(또는 도메인)를 표시한다', async ({ page }) => {
+    await page.goto('/news')
+    const first = page.locator('.story').first()
+    await expect(first.locator('.points')).toHaveText('66')
+    await expect(first.locator('.title')).toHaveText('They don\'t make \'em like that any more: Borland Turbo Pascal 7')
+    await expect(first.locator('.meta')).toHaveText('2 hours ago by andsoitis')
+
+    // 작성자가 없는 Jobs 항목은 도메인을 표시합니다.
+    await page.goto('/jobs')
+    await expect(page.locator('.story').first().locator('.meta')).toHaveText('a day ago by up.codes')
+  })
+
   test('AC-008-2 점수가 없는 Jobs 게시글은 점수를 표시하지 않고, 다른 게시글은 점수를 표시한다', async ({ page }) => {
     await page.goto('/jobs')
     await expect(page.locator('.story .points').first()).toHaveText('')
