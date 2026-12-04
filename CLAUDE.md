@@ -61,6 +61,12 @@ pnpm typecheck && pnpm lint && pnpm test && pnpm test:e2e
 
 승인된 Phase 계획 안의 커밋은 작업 단위마다 수행하고, 커밋 메시지에 관련 REQ/AC ID를 적습니다.
 
+### 커밋 작성자 규칙
+
+- author는 `dhhwang`, committer는 `Claude <noreply@anthropic.com>`입니다. 저장소 git 설정의 `author.*`, `committer.*`로 지정되어 있습니다.
+- GitHub에 "dhhwang, Claude" 두 명만 표시되도록 `Co-Authored-By` 트레일러는 넣지 않습니다.
+- 커밋 서명(Verified)은 committer 기준이므로 committer 설정을 바꾸지 않습니다.
+
 ## 금지 사항
 
 - 스펙에 없는 기능 추가, 스펙과 무관한 리팩토링
