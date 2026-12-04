@@ -33,9 +33,31 @@ export function readFixture(path: string): unknown {
   return JSON.parse(readFileSync(new URL(`../fixtures/hn/${path}`, import.meta.url), 'utf8'))
 }
 
+export interface FixtureStory {
+  id: number
+  title: string
+  user: string | null
+}
+
+/** fixture 항목이 테스트가 사용하는 필드를 갖췄는지 확인합니다. 외부 데이터는 타입 가드로 좁힙니다 (CLAUDE.md, M-7). */
+function isFixtureStory(value: unknown): value is FixtureStory {
+  if (typeof value !== 'object' || value === null) return false
+  if (!('id' in value) || typeof value.id !== 'number') return false
+  if (!('title' in value) || typeof value.title !== 'string') return false
+  return !('user' in value) || value.user === null || typeof value.user === 'string'
+}
+
+/** fixture 목록 항목입니다. 형식이 다르면 테스트 데이터 문제로 보고 즉시 실패합니다. */
+export function fixtureStories(category: string, page = 1): FixtureStory[] {
+  const raw = readFixture(`${category}/${page}.json`)
+  if (!Array.isArray(raw)) throw new Error(`fixture ${category}/${page} is not an array`)
+  return raw.map((item: unknown, index) => {
+    if (!isFixtureStory(item)) throw new Error(`fixture ${category}/${page}[${index}] has an unexpected shape`)
+    return item
+  })
+}
+
 /** fixture 목록의 제목 순서입니다. */
 export function fixtureTitles(category: string, page = 1): string[] {
-  const raw = readFixture(`${category}/${page}.json`)
-  if (!Array.isArray(raw)) throw new Error(`fixture ${category} is not an array`)
-  return raw.map((item: { title: string }) => item.title.trim())
+  return fixtureStories(category, page).map(story => story.title.trim())
 }

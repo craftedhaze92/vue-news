@@ -40,6 +40,36 @@ test.describe('REQ-013 목록 무한 스크롤', () => {
   // 페이지가 추가된 직후(다음 화면 갱신 전)에 곧바로 끝까지 스크롤하는 상황을 확정적으로 만듭니다.
   // 이때 IntersectionObserver는 감시 요소가 화면 밖으로 밀려난 순간을 관찰하지 못해 알림을 보내지 않습니다.
   // 보정이 없으면 "보임" 값이 고정되어 자동 로딩이 멈춥니다 (개발 로그 사례 20).
+  // 감시 요소가 rootMargin 경계에 정확히 닿은 위치에서 멈추는 상황입니다. IntersectionObserver는 경계에 닿으면 교차로 보는데,
+  // 실제 위치 판정이 경계를 제외하면 두 판정이 엇갈려 감시 재등록이 매 프레임 반복되고 다음 페이지도 불러오지 못했습니다 (M-1).
+  test('AC-013-1 목록 끝 감시 요소가 경계에 정확히 닿아도 다음 페이지를 불러오고 감시를 반복 등록하지 않는다', async ({ page }) => {
+    await page.addInitScript(() => {
+      const counter = { sentinelObserves: 0 }
+      Object.defineProperty(window, '__counter', { value: counter })
+      const original = IntersectionObserver.prototype.observe
+      IntersectionObserver.prototype.observe = function (target: Element) {
+        // NuxtLink도 prefetch를 위해 IntersectionObserver를 쓰므로 감시 요소만 셉니다.
+        if (target.classList.contains('sentinel')) counter.sentinelObserves++
+        return original.call(this, target)
+      }
+    })
+    await page.goto('/news')
+    await expect(stories(page)).toHaveCount(30)
+    const before = await page.evaluate(() => Reflect.get(Reflect.get(window, '__counter'), 'sentinelObserves'))
+
+    const rectTop = await page.locator('.sentinel').evaluate((sentinel) => {
+      const absoluteTop = sentinel.getBoundingClientRect().top + window.scrollY
+      window.scrollTo(0, absoluteTop - window.innerHeight - 200)
+      return sentinel.getBoundingClientRect().top - window.innerHeight
+    })
+    expect(rectTop).toBe(200)
+
+    await expect(stories(page)).toHaveCount(60)
+    await page.waitForTimeout(1000)
+    const after = await page.evaluate(() => Reflect.get(Reflect.get(window, '__counter'), 'sentinelObserves'))
+    expect(after - before).toBeLessThanOrEqual(3)
+  })
+
   test('AC-013-1 페이지가 추가된 직후 곧바로 끝까지 스크롤해도 다음 페이지를 이어서 불러온다', async ({ page }) => {
     await page.addInitScript(() => {
       // 첫 페이지가 추가된 직후 한 번만 곧바로 끝까지 스크롤합니다.

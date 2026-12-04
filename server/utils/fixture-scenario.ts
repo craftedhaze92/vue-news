@@ -51,7 +51,8 @@ export function resolveScenario(cookie: string | undefined, hnPath: string): Sce
         const name = action.slice('synthetic:'.length)
         if (/^[a-z0-9-]+$/.test(name)) rule.synthetic = name
       }
-      else if (action in OUTCOMES) {
+      // 프로토타입 속성(constructor 등)을 동작으로 오인하지 않도록 자체 속성만 확인합니다 (M-6).
+      else if (Object.hasOwn(OUTCOMES, action)) {
         rule.outcome = OUTCOMES[action] ?? null
       }
     }

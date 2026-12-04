@@ -22,6 +22,11 @@ describe('resolveScenario (NFR-003 실패 주입 규칙)', () => {
     expect(resolveScenario('item=null,item/7=500', 'item/8')?.outcome).toBe('null')
   })
 
+  it('프로토타입 속성 이름(constructor 등)은 동작으로 인정하지 않는다 (M-6)', () => {
+    expect(resolveScenario('ask=constructor', 'ask/1')).toEqual({ delayMs: 0, outcome: null, synthetic: null })
+    expect(resolveScenario('ask=toString', 'ask/1')?.outcome).toBeNull()
+  })
+
   it('합성 fixture 이름은 경로 조작 문자를 허용하지 않는다', () => {
     expect(resolveScenario('item=synthetic:item-malicious', 'item/1')?.synthetic).toBe('item-malicious')
     expect(resolveScenario('item=synthetic:../../secret', 'item/1')?.synthetic).toBeNull()

@@ -24,7 +24,7 @@ Nuxt 4.7, Vue 3.5, TypeScript 5.9(strict), TanStack Vue Query 5, Pinia, zod(서�
 ## 상태 관리 규칙 (NFR-008)
 
 - 서버 데이터는 TanStack Query 캐시에만 저장합니다. Pinia나 컴포넌트 상태에 복사하지 않습니다.
-- Pinia에는 화면 간 탐색 맥락(`lastListCategory`, `lastSelectedItemId`)만 저장합니다.
+- Pinia에는 화면 간 탐색 맥락(`lastListCategory`, `lastSelection`)만 저장합니다.
 - 쿼리 키에는 화면을 구분하는 값(카테고리, ID)을 반드시 포함합니다. `placeholderData`로 다른 키의 데이터를 보여 주지 않습니다 (REQ-002).
 - BFF 호출에는 `useRequestFetch()`와 `retry: 0`을 사용합니다. 재시도 정책은 `app/plugins/vue-query.ts` 한 곳에서 관리합니다.
 - 무한 스크롤의 페이지 상태(다음 페이지, 요청 중, 오류)는 `useInfiniteQuery`에서만 가져옵니다. 컴포넌트에 별도 로딩 상태를 두지 않습니다 (H-1).

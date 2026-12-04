@@ -43,12 +43,14 @@ test.describe('REQ-001 카테고리 목록 조회', () => {
     await expect(page.locator('.byline')).not.toContainText('points')
   })
 
-  test('AC-001-3 / 접속 시 /news로 이동한다', async ({ page }) => {
-    await page.goto('/')
+  for (const path of ['/', '/index.html']) {
+    test(`AC-001-3 ${path} 접속 시 /news로 이동한다`, async ({ page }) => {
+      await page.goto(path)
 
-    await expect(page).toHaveURL(/\/news$/)
-    await expect(page.locator('.story')).toHaveCount(30)
-  })
+      await expect(page).toHaveURL(/\/news$/)
+      await expect(page.locator('.story')).toHaveCount(30)
+    })
+  }
 
   // 2-4에서 실제로 발생했던 문제(재요청, 하이드레이션 불일치)의 회귀를 막습니다.
   test('SSR 결과를 재사용해 하이드레이션 후 목록 API를 다시 요청하지 않는다', async ({ page }) => {

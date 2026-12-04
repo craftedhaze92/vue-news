@@ -169,6 +169,25 @@ test.describe('REQ-007 오류 안내 및 재시도', () => {
     await expect(page.locator('.story .title').first()).toHaveText(NEWS_FIRST)
   })
 
+  test('AC-007-10 캐시된 상세가 리소스 없음으로 바뀌면 내용을 유지하고 재시도 없이 안내한다 (M-5)', async ({ page, context }) => {
+    await page.clock.install()
+    await page.goto('/ask')
+    const target = page.getByRole('link', { name: ASK_FIRST })
+    await target.click()
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(ASK_FIRST)
+    await page.goBack()
+    await expect(page.locator('.story .title').first()).toHaveText(ASK_FIRST)
+
+    // 캐시 유효 시간(60초)이 지난 뒤 게시글이 없어진 상황입니다.
+    await page.clock.fastForward(61_000)
+    await setScenario(context, 'item=null')
+    await page.getByRole('link', { name: ASK_FIRST }).click()
+
+    await expect(page.getByRole('alert')).toContainText('더 이상 존재하지 않을 수 있습니다')
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(ASK_FIRST)
+    await expect(page.getByRole('button', { name: '다시 시도' })).toHaveCount(0)
+  })
+
   test('AC-007-5 캐시가 있는 상태에서 갱신이 실패하면 목록을 유지하고 비차단 안내를 표시한다 (D-8)', async ({ page, context }) => {
     await page.clock.install()
     await page.goto('/news')

@@ -9,6 +9,7 @@ const props = defineProps<{
   highlighted?: boolean
 }>()
 
+/** 내부 상세로 이동할 때만 발생합니다. 외부 원문(새 탭)은 목록을 떠나지 않으므로 선택으로 보지 않습니다 (M-2). */
 const emit = defineEmits<{ select: [id: number] }>()
 
 const title = computed(() => props.story.title || '(제목 없음)')
@@ -33,7 +34,6 @@ const bylineText = computed(() => props.story.user ?? props.story.domain ?? '')
           :href="titleLink.href"
           target="_blank"
           rel="noopener noreferrer"
-          @click="emit('select', story.id)"
         >{{ title }}</a>
         <NuxtLink
           v-else-if="titleLink.kind === 'internal'"

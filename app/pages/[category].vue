@@ -51,17 +51,18 @@ async function restoreFocus(id: number) {
 }
 
 onMounted(() => {
-  const id = browse.takeSelectedItemId()
+  const id = browse.takeSelectedItemId(category.value)
   if (id === null) return
-  if (stories.value?.some(story => story.id === id)) {
-    void restoreFocus(id)
+  if (stories.value) {
+    if (stories.value.some(story => story.id === id)) void restoreFocus(id)
     return
   }
-  // 캐시가 없으면 데이터가 도착한 뒤에 복원합니다.
+  // 캐시가 없으면 첫 데이터가 도착했을 때 한 번만 확인합니다.
+  // 계속 기다리면 무한 스크롤로 나중에 그 게시글이 나타날 때 읽던 도중 포커스가 이동합니다 (M-2).
   const stop = watch(stories, (list) => {
-    if (!list?.some(story => story.id === id)) return
+    if (!list) return
     stop()
-    void restoreFocus(id)
+    if (list.some(story => story.id === id)) void restoreFocus(id)
   })
 })
 </script>
@@ -86,7 +87,7 @@ onMounted(() => {
         :story="story"
         :rank="index + 1"
         :highlighted="story.id === highlightedId"
-        @select="browse.selectItem"
+        @select="id => browse.selectItem(id, category)"
       />
     </ol>
     <!-- 다음 페이지 실패는 목록 상단(D-8 안내)이 아니라 목록 끝에서 안내합니다 (AC-013-4). -->

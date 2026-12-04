@@ -19,6 +19,9 @@ const props = withDefaults(defineProps<{
 
 const emit = defineEmits<{ retry: [] }>()
 
+// 찾을 수 없음 화면의 목록 링크는 마지막으로 본 목록으로 이동합니다 (M-4, AC-004-6과 같은 기준).
+const browse = useBrowseStore()
+
 const apiError = computed(() => (props.error ? toHnApiError(props.error) : null))
 
 // 재시도 중에는 버튼을 비활성화합니다. 요청 중복은 부모의 refetch({ cancelRefetch: false })가 막습니다 (AC-007-3).
@@ -42,7 +45,7 @@ function retry() {
     role="alert"
   >
     <p>{{ notFoundText }}</p>
-    <NuxtLink to="/news">
+    <NuxtLink :to="browse.listPath">
       목록으로 이동
     </NuxtLink>
   </div>
@@ -61,8 +64,16 @@ function retry() {
     </button>
   </div>
   <template v-else>
+    <!-- 캐시 내용이 있는데 리소스가 없어졌으면 다시 요청해도 같으므로 재시도 버튼을 두지 않습니다 (M-5, AC-007-10). -->
     <div
-      v-if="apiError"
+      v-if="apiError?.kind === 'not_found'"
+      class="stale-notice"
+      role="alert"
+    >
+      <span>이 내용은 더 이상 존재하지 않을 수 있습니다. 이전에 불러온 내용을 표시합니다.</span>
+    </div>
+    <div
+      v-else-if="apiError"
       class="stale-notice"
       role="alert"
     >

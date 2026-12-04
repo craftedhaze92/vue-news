@@ -39,11 +39,15 @@ export function useInViewport(target: Readonly<Ref<Element | null | undefined>>,
     observer.observe(element)
   }
 
+  /**
+   * IntersectionObserver와 같은 기준으로 판정합니다. IntersectionObserver는 경계에 닿은(edge-adjacent) 요소도
+   * 교차로 봅니다. 경계를 제외하면 두 판정이 경계에서 엇갈려, 호출하는 쪽의 resync가 매 프레임 반복됩니다 (M-1).
+   */
   function isInViewportNow(): boolean {
     const element = target.value
     if (!element) return false
     const rect = element.getBoundingClientRect()
-    return rect.top < window.innerHeight + marginPx && rect.bottom > -marginPx
+    return rect.top <= window.innerHeight + marginPx && rect.bottom >= -marginPx
   }
 
   return { isVisible: readonly(isVisible), isInViewportNow, resync }

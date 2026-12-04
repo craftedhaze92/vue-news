@@ -66,6 +66,36 @@ test.describe('F-1 카테고리 탐색 → 게시글 확인 → 목록 복귀', 
     await expect(page.locator('.story')).toHaveCount(30)
   })
 
+  test('AC-011-7 게시글을 선택한 카테고리가 아닌 목록에서는 포커스를 복원하지 않는다 (M-2)', async ({ page }) => {
+    // 50405250은 Ask 1페이지와 News 1페이지에 모두 있는 게시글입니다.
+    await page.goto('/ask')
+    await page.getByRole('link', { name: ASK_TITLES[0] ?? '' }).click()
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(ASK_TITLES[0] ?? '')
+
+    await page.getByRole('link', { name: 'News', exact: true }).click()
+    await expect(page.locator('.story .title').first()).toHaveText(fixtureTitles('news')[0] ?? '')
+
+    await expect(page.locator('.story.highlighted')).toHaveCount(0)
+    await expect(page.locator('[data-story-id="50405250"] .title a')).not.toBeFocused()
+  })
+
+  test('AC-011-7 외부 원문 링크(새 탭)는 선택으로 기록하지 않는다 (M-2)', async ({ page, context }) => {
+    await page.goto('/news')
+    const external = page.locator('.story').first().locator('.title a')
+    const popup = context.waitForEvent('page')
+    await external.click()
+    await (await popup).close()
+
+    // 다른 화면(작성자 정보)에 다녀옵니다.
+    await page.locator('.story').nth(1).locator('.meta a').click()
+    await expect(page).toHaveURL(/\/user\//)
+    await page.goBack()
+    await expect(page.locator('.story .title').first()).toHaveText(fixtureTitles('news')[0] ?? '')
+
+    await expect(page.locator('.story.highlighted')).toHaveCount(0)
+    await expect(external).not.toBeFocused()
+  })
+
   test('AC-011-4 툴바로 다른 카테고리에 이동하면 맨 위에서 시작한다', async ({ page }) => {
     await page.goto('/ask')
     await scrollToTarget(page)

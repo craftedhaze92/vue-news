@@ -1,23 +1,15 @@
 import { expect, test } from '@playwright/test'
-import { readFixture, setScenario, trackApiCalls } from './helpers'
+import { fixtureStories, setScenario, trackApiCalls } from './helpers'
 
-interface RawItem { id: number, title: string, user: string }
-
-function askItems(): RawItem[] {
-  const raw = readFixture('ask/1.json')
-  if (!Array.isArray(raw)) throw new Error('ask fixture is not an array')
-  return raw
-}
-
-const [itemA, itemB] = askItems()
-if (!itemA || !itemB) throw new Error('ask fixture needs at least 2 items')
+const [itemA, itemB] = fixtureStories('ask')
+if (!itemA?.user || !itemB) throw new Error('ask fixture needs at least 2 items with a user')
 
 test.describe('REQ-004 게시글 상세', () => {
   test('AC-004-1 텍스트형 게시글의 제목, 작성자, 경과 시간, 본문을 표시한다', async ({ page }) => {
     await page.goto(`/item/${itemA.id}`)
 
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(itemA.title)
-    await expect(page.getByRole('link', { name: itemA.user, exact: true })).toHaveAttribute('href', `/user/${itemA.user}`)
+    await expect(page.getByRole('link', { name: itemA.user ?? '', exact: true })).toHaveAttribute('href', `/user/${itemA.user}`)
     await expect(page.locator('.byline')).toContainText('2 hours ago')
     await expect(page.locator('.content p').first()).toContainText('I love open-source software')
   })

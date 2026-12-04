@@ -44,6 +44,32 @@ test.describe('REQ-009 URL 직접 접근 및 잘못된 경로', () => {
     await expect(page.getByRole('button', { name: '다시 시도' })).toHaveCount(0)
   })
 
+  test('AC-009-4 "찾을 수 없음" 화면의 목록 링크는 마지막으로 본 목록으로 이동한다 (M-4)', async ({ page }) => {
+    await page.goto('/ask')
+    await expect(page.locator('.story').first()).toBeVisible()
+    await page.evaluate(() => {
+      history.pushState({}, '', '/item/99999999999')
+      dispatchEvent(new PopStateEvent('popstate'))
+    })
+    await expect(page.getByRole('alert')).toContainText('게시글을 찾을 수 없습니다')
+
+    await page.getByRole('link', { name: '목록으로 이동' }).click()
+
+    await expect(page).toHaveURL(/\/ask$/)
+  })
+
+  test('AC-004-6 "목록으로" 링크를 Ctrl+클릭하면 새 탭으로 열리고 현재 화면은 유지된다 (M-3)', async ({ page, context }) => {
+    await page.goto('/item/50405250')
+    const popup = context.waitForEvent('page')
+
+    await page.getByRole('link', { name: '← 목록으로' }).click({ modifiers: ['Control'] })
+
+    const opened = await popup
+    await opened.waitForLoadState()
+    expect(new URL(opened.url()).pathname).toBe('/news')
+    await expect(page).toHaveURL(/\/item\/50405250$/)
+  })
+
   test('AC-009-5 존재하지 않는 사용자는 404와 안내를 표시한다', async ({ page }) => {
     const response = await page.goto('/user/nobody_here')
 

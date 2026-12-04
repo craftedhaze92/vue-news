@@ -21,7 +21,10 @@ const router = useRouter()
  * 직전 히스토리 항목이 그 목록이면 뒤로가기로 이동합니다. 저장된 스크롤 위치가 복원되고,
  * 히스토리에 같은 목록이 중복으로 쌓이지 않습니다. 그 밖의 경우(URL 직접 진입 등)에는 목록으로 이동합니다.
  */
-function backToList() {
+function backToList(event: MouseEvent) {
+  // 보조 키나 가운데 버튼 클릭(새 탭 등)은 브라우저 기본 동작에 맡깁니다 (M-3).
+  if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+  event.preventDefault()
   if (router.options.history.state.back === browse.listPath) router.back()
   else void navigateTo(browse.listPath)
 }
@@ -38,7 +41,7 @@ onServerPrefetch(async () => {
     <a
       class="back"
       :href="browse.listPath"
-      @click.prevent="backToList"
+      @click="backToList"
     >← 목록으로</a>
     <QueryState
       :is-pending="isPending"
