@@ -36,7 +36,7 @@ function toStory(item: z.infer<typeof rawStorySchema>): Story {
   return {
     id: item.id,
     title: item.title ?? '',
-    points: item.points ?? 0,
+    points: item.points ?? null,
     user: item.user || null,
     timeAgo: item.time_ago ?? '',
     commentsCount: item.comments_count ?? 0,

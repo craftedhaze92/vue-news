@@ -4,8 +4,8 @@ export interface Story {
   id: number
   /** 원본에 없으면 빈 문자열입니다. 대체 문구는 화면에서 처리합니다 (AC-008-3). */
   title: string
-  /** 원본이 null(Jobs)이거나 없으면 0입니다 (AC-008-2). */
-  points: number
+  /** 점수가 없으면(Jobs) null입니다. 실제 0점과 구분해 화면에서 숫자를 표시하지 않습니다 (AC-008-2). */
+  points: number | null
   /** Jobs 항목은 작성자가 없습니다. */
   user: string | null
   timeAgo: string
@@ -20,7 +20,7 @@ export interface Story {
 export interface ItemDetail {
   id: number
   title: string
-  points: number
+  points: number | null
   user: string | null
   timeAgo: string
   commentsCount: number

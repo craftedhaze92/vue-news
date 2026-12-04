@@ -21,8 +21,11 @@ const bylineText = computed(() => props.story.user ?? props.story.domain ?? '')
     :class="{ highlighted }"
     :data-story-id="story.id"
   >
+    <!-- 점수가 없는 게시글(Jobs)은 영역만 유지하고 숫자를 표시하지 않습니다. 0점으로 오해하지 않게 합니다 (AC-008-2). -->
     <div class="points">
-      {{ story.points }}
+      <template v-if="story.points !== null">
+        {{ story.points }}
+      </template>
     </div>
     <div>
       <p class="title">

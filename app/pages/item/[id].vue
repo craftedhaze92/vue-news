@@ -61,7 +61,7 @@ onServerPrefetch(async () => {
                 {{ item.user }}
               </NuxtLink>
               <span v-if="item.timeAgo"> · {{ item.timeAgo }}</span>
-              <span> · {{ item.points }} points</span>
+              <span v-if="item.points !== null"> · {{ item.points }} points</span>
             </p>
           </div>
           <p v-if="item.externalUrl">

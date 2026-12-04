@@ -14,6 +14,19 @@ test.describe('REQ-001 카테고리 목록 조회', () => {
     })
   }
 
+  test('AC-008-2 점수가 없는 Jobs 게시글은 점수를 표시하지 않고, 다른 게시글은 점수를 표시한다', async ({ page }) => {
+    await page.goto('/jobs')
+    await expect(page.locator('.story .points').first()).toHaveText('')
+
+    await page.goto('/news')
+    await expect(page.locator('.story .points').first()).toHaveText('66')
+
+    // Jobs 상세에도 "points"가 표시되지 않습니다.
+    await page.goto('/item/50395043')
+    await expect(page.locator('.byline')).toContainText('a day ago')
+    await expect(page.locator('.byline')).not.toContainText('points')
+  })
+
   test('AC-001-3 / 접속 시 /news로 이동한다', async ({ page }) => {
     await page.goto('/')
 

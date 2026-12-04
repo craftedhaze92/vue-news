@@ -32,18 +32,22 @@ describe('parseStoryList', () => {
     })
   })
 
-  it('Jobs 항목의 points null은 0, user null은 null로 변환한다 (AC-008-2)', () => {
+  it('Jobs 항목의 points null과 user null은 null로 유지한다 (AC-008-2)', () => {
     const [job] = parseStoryList(fixture('jobs/1.json'))
 
-    expect(job?.points).toBe(0)
+    expect(job?.points).toBeNull()
     expect(job?.user).toBeNull()
+  })
+
+  it('실제 0점은 null과 구분해 0으로 유지한다 (AC-008-2)', () => {
+    expect(parseStoryList([{ id: 1, points: 0 }])[0]?.points).toBe(0)
   })
 
   it('표시용 필드가 없어도 기본값으로 채운다 (AC-008-3, AC-008-4)', () => {
     const [story] = parseStoryList([{ id: 1 }])
 
     expect(story).toEqual({
-      id: 1, title: '', points: 0, user: null, timeAgo: '', commentsCount: 0, url: '', domain: null,
+      id: 1, title: '', points: null, user: null, timeAgo: '', commentsCount: 0, url: '', domain: null,
     })
   })
 
