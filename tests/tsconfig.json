@@ -1,0 +1,7 @@
+{
+  "extends": "../.nuxt/tsconfig.server.json",
+  "compilerOptions": {
+    "noEmit": true
+  },
+  "include": ["unit/**/*.ts", "e2e/**/*.ts", "../vitest.config.ts", "../playwright.config.ts"]
+}

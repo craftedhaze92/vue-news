@@ -1,3 +1,4 @@
+import { createError } from 'h3'
 import type { HnErrorKind } from '#shared/types/hn'
 
 const STATUS_BY_KIND: Record<HnErrorKind, number> = {
