@@ -14,6 +14,18 @@ test.describe('TC-REAL 실제 HNPWA 스모크 테스트', () => {
     })
   }
 
+  test('AC-013-1 News 목록 끝까지 스크롤하면 2페이지를 이어 붙인다', async ({ page }) => {
+    await page.goto('/news')
+    const stories = page.locator('.story')
+    const firstPageCount = await stories.count()
+    expect(firstPageCount).toBeGreaterThan(0)
+
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
+
+    await expect.poll(() => stories.count()).toBeGreaterThan(firstPageCount)
+    await expect(page.getByRole('alert')).toHaveCount(0)
+  })
+
   test('AC-004-1, AC-010-4 Ask 게시글 상세를 표시하고 본문을 안전한 형태로 렌더링한다', async ({ page }) => {
     await page.goto('/ask')
     const firstLink = page.locator('.story .title a').first()
