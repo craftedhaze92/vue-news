@@ -1,11 +1,24 @@
 .DS_Store
 node_modules
-/dist
 
+# Nuxt build output
+.nuxt
+.output
+.data
+.nitro
+.cache
+dist
+
+# Test output
+test-results
+playwright-report
+coverage
+.playwright-mcp
 
 # local env files
-.env.local
-.env.*.local
+.env
+.env.*
+!.env.example
 
 # Log files
 npm-debug.log*

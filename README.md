@@ -1,24 +1,21 @@
 # vue-news
 
-해커뉴스(Hacker News) API로 뉴스, Ask HN, Jobs 리스트를 보여주는 Vue 앱.
+Hacker News의 News, Ask HN, Jobs 목록과 게시글을 보여 주는 앱입니다.
 
-## 스택
+> 현재 Vue 2 SPA를 Nuxt 4로 전환하는 작업이 진행 중입니다. 요구사항은 [`docs/spec.md`](docs/spec.md)를 참고해 주세요.
+> 기존 Vue 2 앱은 `legacy-vue2` 태그에서 확인할 수 있습니다. 이 문서는 전환이 끝나면 다시 작성합니다.
 
-Vue 2.7 + Vue Router 3 + Vuex 3. axios로 [HN API](https://api.hnpwa.com)에서 데이터 받아와서 리스트로 뿌려주고, vue-router로 상세 화면 이동.
+## 실행 환경
 
-빌드는 Vite, 패키지 매니저는 pnpm.
+- Node.js `^22.22.3`, `^24.15.0` 또는 `>=26.0.0`
+- pnpm 10
 
 ## 실행
 
-```
+```bash
 pnpm install
+```
+
+```bash
 pnpm dev
 ```
-
-## 빌드
-
-```
-pnpm build
-```
-
-`dist/`에 결과물이 나온다. 배포는 이 내용을 리포 루트로 복사해서 커밋하는 방식(GitHub Pages가 루트를 그대로 서빙).
