@@ -2,6 +2,10 @@ import { defineConfig, devices } from '@playwright/test'
 
 const PORT = 3101
 
+// playwright.config.ts와 같은 이유로 require(esm)을 끄고 실행합니다 (사례 23).
+const STRICT_ESM_FLAG = '--no-experimental-require-module'
+const nodeFlags = process.allowedNodeEnvironmentFlags.has(STRICT_ESM_FLAG) ? `${STRICT_ESM_FLAG} ` : ''
+
 /**
  * 실제 HNPWA API를 사용하는 스모크 테스트입니다 (spec 7.1절 E-R, TC-REAL).
  * 외부 API 상태에 따라 결과가 달라지므로 기본 E2E(`pnpm test:e2e`)와 분리하고, 필요할 때만 실행합니다.
@@ -24,7 +28,7 @@ export default defineConfig({
   webServer: externalBaseUrl
     ? undefined
     : {
-        command: 'node .output/server/index.mjs',
+        command: `node ${nodeFlags}.output/server/index.mjs`,
         url: `http://localhost:${PORT}/favicon.ico`,
         env: { PORT: String(PORT), NUXT_HN_MODE: 'live' },
         reuseExistingServer: false,
