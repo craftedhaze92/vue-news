@@ -34,6 +34,34 @@ test.describe('REQ-013 목록 무한 스크롤', () => {
     expect(urls).toEqual(['/api/stories/news?page=2'])
   })
 
+  // 페이지가 추가된 직후(다음 화면 갱신 전)에 곧바로 끝까지 스크롤하는 상황을 확정적으로 만듭니다.
+  // 이때 IntersectionObserver는 감시 요소가 화면 밖으로 밀려난 순간을 관찰하지 못해 알림을 보내지 않습니다.
+  // 보정이 없으면 "보임" 값이 고정되어 자동 로딩이 멈춥니다 (개발 로그 사례 20).
+  test('AC-013-1 페이지가 추가된 직후 곧바로 끝까지 스크롤해도 다음 페이지를 이어서 불러온다', async ({ page }) => {
+    await page.addInitScript(() => {
+      // 첫 페이지가 추가된 직후 한 번만 곧바로 끝까지 스크롤합니다.
+      let lastCount = 0
+      let scrolled = false
+      new MutationObserver(() => {
+        const count = document.querySelectorAll('.story').length
+        if (!scrolled && lastCount > 0 && count > lastCount) {
+          scrolled = true
+          window.scrollTo(0, document.documentElement.scrollHeight)
+        }
+        lastCount = count
+      }).observe(document, { childList: true, subtree: true })
+    })
+    await page.goto('/news')
+    await expect(stories(page)).toHaveCount(30)
+
+    await scrollToEnd(page)
+
+    // 2페이지 추가 직후의 스크롤로 3페이지까지 불러오고, 그 뒤에는 끝이 화면 밖이므로 멈춥니다.
+    await expect(stories(page)).toHaveCount(90)
+    await page.waitForTimeout(1000)
+    await expect(stories(page)).toHaveCount(90)
+  })
+
   test('AC-013-2 다음 페이지를 기다리는 동안 기존 목록을 유지하고 목록 끝에만 로딩을 표시한다', async ({ page, context }) => {
     await setScenario(context, 'news/2=delay:1500')
     await page.goto('/news')

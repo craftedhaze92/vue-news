@@ -13,15 +13,18 @@ const props = defineProps<{
 const emit = defineEmits<{ loadMore: [] }>()
 
 const sentinel = useTemplateRef<HTMLElement>('sentinel')
-const { isVisible, isInViewportNow } = useInViewport(sentinel)
+const { isVisible, isInViewportNow, resync } = useInViewport(sentinel)
 
 // 목록 끝이 보이면 다음 페이지를 자동으로 요청합니다 (AC-013-1).
 // 다음 페이지 요청이 실패한 상태에서는 자동으로 다시 요청하지 않습니다. 실패가 반복되는 것을 막습니다 (AC-013-4).
 // flush: 'post'로 DOM 갱신 후에 실행하고, 실제 위치를 다시 확인합니다. 페이지가 추가된 직후에는
 // isVisible에 이전 값이 남아 있어 다음 페이지를 연달아 요청할 수 있기 때문입니다.
+// 저장된 값은 "보임"인데 실제로는 화면 밖이면 값이 오래된 것이므로 감시를 다시 등록합니다.
+// 그렇지 않으면 사용자가 다시 끝까지 스크롤해도 알림이 오지 않아 자동 로딩이 멈출 수 있습니다.
 watchEffect(() => {
   if (!isVisible.value || !props.hasNextPage || props.isFetchingNextPage || props.isNextPageError) return
   if (isInViewportNow()) emit('loadMore')
+  else resync()
 }, { flush: 'post' })
 </script>
 
