@@ -122,31 +122,60 @@ flowchart LR
 
 ### 3.3 디렉터리 구조
 
-```text
-기존 (Vue 2, legacy-vue2)                 개선 (Nuxt 4)
-src/                                      app/
-├─ routes/index.js   라우트 + 데이터 요청  ├─ pages/            파일 기반 라우팅
-│                                         │  ├─ [category].vue  News/Ask/Jobs 한 페이지 + validate
-├─ views/            화면 6개             │  ├─ item/[id].vue
-│  ├─ NewsView/AskView/JobsView (동일)    │  └─ user/[id].vue
-│  ├─ ItemView, UserView                  ├─ error.vue         404 화면
-│  └─ ListView, CreateListView (미사용)   ├─ components/       QueryState, StoryListItem,
-├─ components/       ListItem, TollBar,   │                    StoryListFooter, AppHeader, UserIcon
-│                    UserProfile, Spinner ├─ composables/      쿼리, 화면 끝 감지, 404 상태 코드
-├─ store/            Vuex (서버 데이터)   ├─ stores/browse.ts  Pinia (탐색 맥락만)
-├─ mixins/ListMixin  스피너 종료          ├─ plugins/          TanStack Query SSR, 오류 직렬화
-├─ utils/bus.js      Event Bus            └─ utils/            링크 규칙, 오류 변환
-└─ api/index.js      axios 직접 호출      server/              BFF
-                                          ├─ api/              stories, items, users
-                                          └─ utils/            hn-client, normalize(zod), sanitize
-                                          shared/              앱과 서버가 함께 쓰는 타입, 규칙
-                                          tests/
-                                          ├─ unit/             Vitest
-                                          ├─ e2e/              Playwright (fixture)
-                                          ├─ e2e-real/         Playwright (실제 API)
-                                          ├─ baseline/         기존 앱 기준선 측정
-                                          └─ fixtures/         저장된 응답, 합성 데이터
-```
+<table>
+<tr>
+<th>기존 (Vue 2, <code>legacy-vue2</code>)</th>
+<th>개선 (Nuxt 4)</th>
+</tr>
+<tr>
+<td valign="top">
+<pre>
+src/
+├─ routes/index.js   라우트 + 데이터 요청
+├─ views/            화면 6개
+│  ├─ NewsView, AskView, JobsView (동일)
+│  ├─ ItemView, UserView
+│  └─ ListView, CreateListView (미사용)
+├─ components/       ListItem, TollBar,
+│                    UserProfile, Spinner
+├─ store/            Vuex (서버 데이터)
+├─ mixins/ListMixin  스피너 종료
+├─ utils/bus.js      Event Bus
+└─ api/index.js      axios 직접 호출
+</pre>
+</td>
+<td valign="top">
+<pre>
+app/
+├─ pages/            파일 기반 라우팅
+│  ├─ [category].vue News/Ask/Jobs 한 페이지 + validate
+│  ├─ item/[id].vue
+│  └─ user/[id].vue
+├─ error.vue         404 화면
+├─ components/       QueryState, StoryListItem,
+│                    StoryListFooter, AppHeader,
+│                    UserIcon
+├─ composables/      쿼리, 화면 끝 감지, 404 상태 코드
+├─ stores/browse.ts  Pinia (탐색 맥락만)
+├─ plugins/          TanStack Query SSR, 오류 직렬화
+└─ utils/            링크 규칙, 오류 변환
+&nbsp;
+server/              BFF
+├─ api/              stories, items, users
+└─ utils/            hn-client, normalize(zod), sanitize
+&nbsp;
+shared/              앱과 서버가 함께 쓰는 타입, 규칙
+&nbsp;
+tests/
+├─ unit/             Vitest
+├─ e2e/              Playwright (fixture)
+├─ e2e-real/         Playwright (실제 API)
+├─ baseline/         기존 앱 기준선 측정
+└─ fixtures/         저장된 응답, 합성 데이터
+</pre>
+</td>
+</tr>
+</table>
 
 ## 4. 기술 스택과 선택 이유
 
