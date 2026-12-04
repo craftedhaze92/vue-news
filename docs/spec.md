@@ -324,8 +324,8 @@
 | U-6 | HNPWA의 장기 가용성과 요청 제한 정책 | 실제 API 환경 검증과 Vercel 운영 | 구현 중 주기적 확인 |
 | U-7 | 응답 샘플에 없던 HTML 태그(`pre`, `code`)의 실제 형식 | AC-010-4 | `pre` 본문을 포함한 게시글을 찾으면 fixture로 추가 |
 | U-8 | 기존 앱의 모바일 체감 사용성 | REQ-012 착수 판단 | REQ-012 착수 전 직접 브라우저 확인 |
-| U-9 | Pinia, Vercel preset의 Nuxt 4.7 호환성 | Phase 3 상태 관리, 배포 | 설치 시점에 확인. Nuxt 4.7.1, TanStack Vue Query 5.108.4, Vitest 5.1.2, Playwright 1.63.0은 Phase 2에서 설치와 실행으로 확인 |
-| U-10 | vue-router 5의 `scrollBehavior` 동작 | AC-011-2 | Phase 3에서 공식 문서 확인 후 E2E로 검증 |
+| U-9 | Vercel preset의 Nuxt 4.7 호환성 | 배포 | Phase 5에서 확인. Pinia 4.1.0(@pinia/nuxt 1.0.3)은 Phase 3에서 설치, 빌드, E2E로 확인 |
+| U-10 | ~~vue-router 5의 `scrollBehavior` 동작~~ | AC-011-2 | 해소: Nuxt 4.7.1 기본 `scrollBehavior`(페이지 로딩 완료 후 `savedPosition` 적용)로 충족됨을 E2E로 확인 (Phase 3) |
 
 ---
 

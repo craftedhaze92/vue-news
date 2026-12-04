@@ -17,6 +17,37 @@ const { data, error, isPending, isFetching, refetch, suspense } = useStoriesQuer
 onServerPrefetch(async () => {
   await suspense()
 })
+
+const browse = useBrowseStore()
+watch(category, value => browse.visitList(value), { immediate: true })
+
+/**
+ * 목록으로 돌아왔을 때 마지막으로 선택한 게시글 링크에 포커스를 복원합니다 (AC-011-7).
+ * 스크롤 위치는 라우터(Nuxt 기본 scrollBehavior)가 복원하므로 포커스는 preventScroll로 옮깁니다.
+ */
+const listRef = useTemplateRef<HTMLUListElement>('list')
+const highlightedId = ref<number | null>(null)
+
+async function restoreFocus(id: number) {
+  highlightedId.value = id
+  await nextTick()
+  listRef.value?.querySelector<HTMLElement>(`[data-story-id="${id}"] .title a`)?.focus({ preventScroll: true })
+}
+
+onMounted(() => {
+  const id = browse.takeSelectedItemId()
+  if (id === null) return
+  if (data.value?.some(story => story.id === id)) {
+    void restoreFocus(id)
+    return
+  }
+  // 캐시가 없으면 데이터가 도착한 뒤에 복원합니다.
+  const stop = watch(data, (stories) => {
+    if (!stories?.some(story => story.id === id)) return
+    stop()
+    void restoreFocus(id)
+  })
+})
 </script>
 
 <template>
@@ -28,11 +59,16 @@ onServerPrefetch(async () => {
     :is-empty="data?.length === 0"
     @retry="refetch({ cancelRefetch: false })"
   >
-    <ul class="story-list">
+    <ul
+      ref="list"
+      class="story-list"
+    >
       <StoryListItem
         v-for="story in data"
         :key="story.id"
         :story="story"
+        :highlighted="story.id === highlightedId"
+        @select="browse.selectItem"
       />
     </ul>
   </QueryState>

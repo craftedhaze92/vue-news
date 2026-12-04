@@ -1,7 +1,13 @@
 <script setup lang="ts">
 import type { Story } from '#shared/types/hn'
 
-const props = defineProps<{ story: Story }>()
+const props = defineProps<{
+  story: Story
+  /** 목록으로 돌아왔을 때 마지막으로 선택했던 항목인지 여부입니다 (AC-011-7). */
+  highlighted?: boolean
+}>()
+
+const emit = defineEmits<{ select: [id: number] }>()
 
 const title = computed(() => props.story.title || '(제목 없음)')
 const titleLink = computed(() => storyTitleLink(props.story))
@@ -10,7 +16,11 @@ const bylineText = computed(() => props.story.user ?? props.story.domain ?? '')
 </script>
 
 <template>
-  <li class="story">
+  <li
+    class="story"
+    :class="{ highlighted }"
+    :data-story-id="story.id"
+  >
     <div class="points">
       {{ story.points }}
     </div>
@@ -21,10 +31,12 @@ const bylineText = computed(() => props.story.user ?? props.story.domain ?? '')
           :href="titleLink.href"
           target="_blank"
           rel="noopener noreferrer"
+          @click="emit('select', story.id)"
         >{{ title }}</a>
         <NuxtLink
           v-else-if="titleLink.kind === 'internal'"
           :to="titleLink.to"
+          @click="emit('select', story.id)"
         >
           {{ title }}
         </NuxtLink>
@@ -58,6 +70,10 @@ const bylineText = computed(() => props.story.user ?? props.story.domain ?? '')
   display: flex;
   align-items: center;
   border-bottom: 1px solid #eee;
+}
+
+.story.highlighted {
+  background-color: #eef8f3;
 }
 
 .points {

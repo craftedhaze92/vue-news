@@ -1,6 +1,6 @@
 export default defineNuxtConfig({
   compatibilityDate: '2026-12-04',
-  modules: ['@nuxt/eslint'],
+  modules: ['@nuxt/eslint', '@pinia/nuxt'],
   devtools: { enabled: false },
 
   typescript: {

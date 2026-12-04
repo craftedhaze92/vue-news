@@ -13,6 +13,19 @@ const id = computed(() => {
 
 const { data: item, error, isPending, isFetching, refetch, suspense } = useItemQuery(id)
 
+const browse = useBrowseStore()
+const router = useRouter()
+
+/**
+ * "목록으로" 링크입니다 (AC-004-6).
+ * 직전 히스토리 항목이 그 목록이면 뒤로가기로 이동합니다. 저장된 스크롤 위치가 복원되고,
+ * 히스토리에 같은 목록이 중복으로 쌓이지 않습니다. 그 밖의 경우(URL 직접 진입 등)에는 목록으로 이동합니다.
+ */
+function backToList() {
+  if (router.options.history.state.back === browse.listPath) router.back()
+  else void navigateTo(browse.listPath)
+}
+
 const setNotFoundStatus = useServerNotFoundStatus()
 onServerPrefetch(async () => {
   await suspense()
@@ -22,6 +35,11 @@ onServerPrefetch(async () => {
 
 <template>
   <article class="item">
+    <a
+      class="back"
+      :href="browse.listPath"
+      @click.prevent="backToList"
+    >← 목록으로</a>
     <QueryState
       :is-pending="isPending"
       :is-fetching="isFetching"
@@ -68,7 +86,11 @@ onServerPrefetch(async () => {
 
 <style scoped>
 .item {
-  padding: 0 16px 24px;
+  padding: 12px 16px 24px;
+}
+
+.back {
+  color: #35495e;
 }
 
 h1 {
