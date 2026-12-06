@@ -61,3 +61,17 @@ export function fixtureStories(category: string, page = 1): FixtureStory[] {
 export function fixtureTitles(category: string, page = 1): string[] {
   return fixtureStories(category, page).map(story => story.title.trim())
 }
+
+/**
+ * Nuxt 하이드레이션이 끝날 때까지 기다립니다.
+ * SSR로 이미 보이는 버튼은 하이드레이션 전에는 클릭 핸들러가 없어 눌러도 아무 일도 일어나지 않습니다.
+ * `goto`는 load 이벤트까지만 기다리므로, SSR 화면을 곧바로 조작하는 테스트는 이 함수를 먼저 호출합니다 (AC-013-8, AC-009-4).
+ */
+export async function waitForHydration(page: Page): Promise<void> {
+  await page.waitForFunction(() => {
+    const useNuxtApp: unknown = Reflect.get(window, 'useNuxtApp')
+    if (typeof useNuxtApp !== 'function') return false
+    const nuxtApp: unknown = useNuxtApp()
+    return typeof nuxtApp === 'object' && nuxtApp !== null && 'isHydrating' in nuxtApp && nuxtApp.isHydrating === false
+  })
+}

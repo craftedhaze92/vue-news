@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 import type { Page } from '@playwright/test'
-import { fixtureTitles, setScenario, trackApiUrls } from './helpers'
+import { fixtureTitles, setScenario, trackApiUrls, waitForHydration } from './helpers'
 
 const NEWS_PAGE1_FIRST = fixtureTitles('news')[0] ?? ''
 const ASK_FIRST = fixtureTitles('ask')[0] ?? ''
@@ -205,6 +205,7 @@ test.describe('REQ-013 목록 무한 스크롤', () => {
       Object.defineProperty(window, 'IntersectionObserver', { value: NoopObserver })
     })
     await page.goto('/news')
+    await waitForHydration(page)
 
     await page.locator('.story').last().locator('.meta a').focus()
     await page.keyboard.press('Tab')
