@@ -1,4 +1,4 @@
-import { useInfiniteQuery } from '@tanstack/vue-query'
+import { useInfiniteQuery } from "@tanstack/vue-query";
 
 /**
  * 카테고리 목록 쿼리입니다 (REQ-001, REQ-002, REQ-013).
@@ -11,10 +11,10 @@ import { useInfiniteQuery } from '@tanstack/vue-query'
  * 캐시가 만료되면 TanStack Query는 불러온 모든 페이지를 순서대로 다시 요청합니다.
  */
 export function useStoriesQuery(category: MaybeRefOrGetter<Category>) {
-  const requestFetch = useRequestFetch()
+  const requestFetch = useRequestFetch();
 
   return useInfiniteQuery({
-    queryKey: computed(() => ['stories', toValue(category)] as const),
+    queryKey: computed(() => ["stories", toValue(category)] as const),
     // signal: 쿼리가 취소되면(키 변경 등) 진행 중인 요청도 함께 중단합니다.
     queryFn: ({ queryKey: [, current], pageParam, signal }) =>
       withApiError(signal, () =>
@@ -23,8 +23,10 @@ export function useStoriesQuery(category: MaybeRefOrGetter<Category>) {
           signal,
           timeout: CLIENT_TIMEOUT_MS,
           retry: 0,
-        })),
+        }),
+      ),
     initialPageParam: 1,
-    getNextPageParam: (lastPage, _allPages, lastPageParam) => nextPageParam(lastPage, lastPageParam),
-  })
+    getNextPageParam: (lastPage, _allPages, lastPageParam) =>
+      nextPageParam(lastPage, lastPageParam),
+  });
 }

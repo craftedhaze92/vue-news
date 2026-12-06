@@ -1,8 +1,8 @@
-import { z } from 'zod'
-import type { ItemDetail, Story, UserProfile } from '#shared/types/hn'
-import { isSafeExternalUrl } from '#shared/utils/validation'
-import { createHnError } from './hn-error'
-import { sanitizeContent } from './sanitize'
+import { z } from "zod";
+import type { ItemDetail, Story, UserProfile } from "#shared/types/hn";
+import { isSafeExternalUrl } from "#shared/utils/validation";
+import { createHnError } from "./hn-error";
+import { sanitizeContent } from "./sanitize";
 
 /**
  * HNPWA 응답 스키마입니다.
@@ -18,46 +18,46 @@ const rawStorySchema = z.object({
   comments_count: z.number().nullish(),
   url: z.string().nullish(),
   domain: z.string().nullish(),
-})
+});
 
-const rawStoryListSchema = z.array(rawStorySchema)
+const rawStoryListSchema = z.array(rawStorySchema);
 
 const rawItemSchema = rawStorySchema.extend({
   content: z.string().nullish(),
-})
+});
 
 const rawUserSchema = z.object({
   id: z.string(),
   created: z.string().nullish(),
   karma: z.number().nullish(),
-})
+});
 
 function toStory(item: z.infer<typeof rawStorySchema>): Story {
   return {
     id: item.id,
-    title: item.title ?? '',
+    title: item.title ?? "",
     points: item.points ?? null,
     user: item.user || null,
-    timeAgo: item.time_ago ?? '',
+    timeAgo: item.time_ago ?? "",
     commentsCount: item.comments_count ?? 0,
-    url: item.url ?? '',
+    url: item.url ?? "",
     domain: item.domain || null,
-  }
+  };
 }
 
 export function parseStoryList(raw: unknown): Story[] {
-  const result = rawStoryListSchema.safeParse(raw)
-  if (!result.success) throw createHnError('invalid_response')
-  return result.data.map(toStory)
+  const result = rawStoryListSchema.safeParse(raw);
+  if (!result.success) throw createHnError("invalid_response");
+  return result.data.map(toStory);
 }
 
 /** HNPWA는 존재하지 않는 게시글에 HTTP 200과 본문 null을 반환합니다 (spec 7.4절). */
 export function parseItem(raw: unknown): ItemDetail {
-  if (raw === null) throw createHnError('not_found')
-  const result = rawItemSchema.safeParse(raw)
-  if (!result.success) throw createHnError('invalid_response')
+  if (raw === null) throw createHnError("not_found");
+  const result = rawItemSchema.safeParse(raw);
+  if (!result.success) throw createHnError("invalid_response");
 
-  const { url, domain, title, points, user, timeAgo, commentsCount, id } = toStory(result.data)
+  const { url, domain, title, points, user, timeAgo, commentsCount, id } = toStory(result.data);
   return {
     id,
     title,
@@ -66,19 +66,19 @@ export function parseItem(raw: unknown): ItemDetail {
     timeAgo,
     commentsCount,
     externalUrl: domain && isSafeExternalUrl(url) ? url : null,
-    contentHtml: sanitizeContent(result.data.content ?? ''),
-  }
+    contentHtml: sanitizeContent(result.data.content ?? ""),
+  };
 }
 
 /** HNPWA는 존재하지 않는 사용자에 HTTP 200과 본문 null을 반환합니다 (spec 7.4절). */
 export function parseUser(raw: unknown): UserProfile {
-  if (raw === null) throw createHnError('not_found')
-  const result = rawUserSchema.safeParse(raw)
-  if (!result.success) throw createHnError('invalid_response')
+  if (raw === null) throw createHnError("not_found");
+  const result = rawUserSchema.safeParse(raw);
+  if (!result.success) throw createHnError("invalid_response");
 
   return {
     id: result.data.id,
-    created: result.data.created ?? '',
+    created: result.data.created ?? "",
     karma: result.data.karma ?? 0,
-  }
+  };
 }

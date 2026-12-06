@@ -6,11 +6,11 @@
  * 실행 컨텍스트를 잃을 수 있기 때문입니다.
  */
 export function useServerNotFoundStatus() {
-  const event = useRequestEvent()
+  const event = useRequestEvent();
 
   return (error: unknown) => {
-    if (event && error instanceof HnApiError && error.kind === 'not_found') {
-      setResponseStatus(event, 404)
+    if (event && error instanceof HnApiError && error.kind === "not_found") {
+      setResponseStatus(event, 404);
     }
-  }
+  };
 }

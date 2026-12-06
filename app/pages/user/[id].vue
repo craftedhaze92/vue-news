@@ -1,22 +1,22 @@
 <script setup lang="ts">
 definePageMeta({
-  validate: route => isUserId(route.params.id),
-})
+  validate: (route) => isUserId(route.params.id),
+});
 
-const route = useRoute()
+const route = useRoute();
 // validate를 통과한 경우에만 렌더링되므로, 아래 기본값은 타입을 좁히기 위한 것입니다.
 const id = computed(() => {
-  const value = route.params.id
-  return isUserId(value) ? value : ''
-})
+  const value = route.params.id;
+  return isUserId(value) ? value : "";
+});
 
-const { data: user, error, isPending, isFetching, refetch, suspense } = useUserQuery(id)
+const { data: user, error, isPending, isFetching, refetch, suspense } = useUserQuery(id);
 
-const setNotFoundStatus = useServerNotFoundStatus()
+const setNotFoundStatus = useServerNotFoundStatus();
 onServerPrefetch(async () => {
-  await suspense()
-  setNotFoundStatus(error.value)
-})
+  await suspense();
+  setNotFoundStatus(error.value);
+});
 </script>
 
 <template>
@@ -29,10 +29,7 @@ onServerPrefetch(async () => {
       not-found-text="사용자를 찾을 수 없습니다."
       @retry="refetch({ cancelRefetch: false })"
     >
-      <div
-        v-if="user"
-        class="profile"
-      >
+      <div v-if="user" class="profile">
         <UserIcon />
         <div>
           <h1>{{ user.id }}</h1>

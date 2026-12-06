@@ -11,52 +11,51 @@
  * 같은 규칙을 적용하기 위해서입니다. SSR 내부 요청은 Playwright가 가로챌 수 없습니다.
  */
 
-export const SCENARIO_COOKIE = 'hn-scenario'
+export const SCENARIO_COOKIE = "hn-scenario";
 
-export type ScenarioOutcome = 'status500' | 'timeout' | 'invalid' | 'empty' | 'null'
+export type ScenarioOutcome = "status500" | "timeout" | "invalid" | "empty" | "null";
 
 export interface ScenarioRule {
-  delayMs: number
-  outcome: ScenarioOutcome | null
+  delayMs: number;
+  outcome: ScenarioOutcome | null;
   /** 합성 fixture 이름입니다. 파일 경로 조작을 막기 위해 영문 소문자, 숫자, `-`만 허용합니다. */
-  synthetic: string | null
+  synthetic: string | null;
 }
 
 const OUTCOMES: Record<string, ScenarioOutcome> = {
-  500: 'status500',
-  timeout: 'timeout',
-  invalid: 'invalid',
-  empty: 'empty',
-  null: 'null',
-}
+  500: "status500",
+  timeout: "timeout",
+  invalid: "invalid",
+  empty: "empty",
+  null: "null",
+};
 
 /** 경로에 가장 구체적으로 일치하는 규칙을 반환합니다. `item/1`이 `item`보다 우선합니다. */
 export function resolveScenario(cookie: string | undefined, hnPath: string): ScenarioRule | null {
-  if (!cookie) return null
+  if (!cookie) return null;
 
-  let matched: { target: string, rule: ScenarioRule } | null = null
-  for (const entry of cookie.split(',')) {
-    const [target, actions] = entry.split('=').map(s => s.trim())
-    if (!target || !actions) continue
-    if (hnPath !== target && !hnPath.startsWith(`${target}/`)) continue
-    if (matched && matched.target.length >= target.length) continue
+  let matched: { target: string; rule: ScenarioRule } | null = null;
+  for (const entry of cookie.split(",")) {
+    const [target, actions] = entry.split("=").map((s) => s.trim());
+    if (!target || !actions) continue;
+    if (hnPath !== target && !hnPath.startsWith(`${target}/`)) continue;
+    if (matched && matched.target.length >= target.length) continue;
 
-    const rule: ScenarioRule = { delayMs: 0, outcome: null, synthetic: null }
-    for (const action of actions.split('+')) {
-      if (action.startsWith('delay:')) {
-        const ms = Number(action.slice('delay:'.length))
-        if (Number.isFinite(ms) && ms >= 0) rule.delayMs = ms
-      }
-      else if (action.startsWith('synthetic:')) {
-        const name = action.slice('synthetic:'.length)
-        if (/^[a-z0-9-]+$/.test(name)) rule.synthetic = name
+    const rule: ScenarioRule = { delayMs: 0, outcome: null, synthetic: null };
+    for (const action of actions.split("+")) {
+      if (action.startsWith("delay:")) {
+        const ms = Number(action.slice("delay:".length));
+        if (Number.isFinite(ms) && ms >= 0) rule.delayMs = ms;
+      } else if (action.startsWith("synthetic:")) {
+        const name = action.slice("synthetic:".length);
+        if (/^[a-z0-9-]+$/.test(name)) rule.synthetic = name;
       }
       // 프로토타입 속성(constructor 등)을 동작으로 오인하지 않도록 자체 속성만 확인합니다 (M-6).
       else if (Object.hasOwn(OUTCOMES, action)) {
-        rule.outcome = OUTCOMES[action] ?? null
+        rule.outcome = OUTCOMES[action] ?? null;
       }
     }
-    matched = { target, rule }
+    matched = { target, rule };
   }
-  return matched?.rule ?? null
+  return matched?.rule ?? null;
 }

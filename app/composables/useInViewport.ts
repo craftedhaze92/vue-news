@@ -14,29 +14,36 @@
  * root를 지정하지 않으므로 창 스크롤을 기준으로 동작합니다. 스크롤 복원도 창 스크롤 기준입니다.
  */
 export function useInViewport(target: Readonly<Ref<Element | null | undefined>>, marginPx = 200) {
-  const isVisible = ref(false)
-  let observer: IntersectionObserver | null = null
+  const isVisible = ref(false);
+  let observer: IntersectionObserver | null = null;
 
   onMounted(() => {
-    observer = new IntersectionObserver((entries) => {
-      isVisible.value = entries.some(entry => entry.isIntersecting)
-    }, { rootMargin: `${marginPx}px` })
+    observer = new IntersectionObserver(
+      (entries) => {
+        isVisible.value = entries.some((entry) => entry.isIntersecting);
+      },
+      { rootMargin: `${marginPx}px` },
+    );
 
-    watch(target, (element, previous) => {
-      if (previous) observer?.unobserve(previous)
-      isVisible.value = false
-      if (element) observer?.observe(element)
-    }, { immediate: true })
-  })
+    watch(
+      target,
+      (element, previous) => {
+        if (previous) observer?.unobserve(previous);
+        isVisible.value = false;
+        if (element) observer?.observe(element);
+      },
+      { immediate: true },
+    );
+  });
 
-  onBeforeUnmount(() => observer?.disconnect())
+  onBeforeUnmount(() => observer?.disconnect());
 
   function resync() {
-    const element = target.value
-    isVisible.value = false
-    if (!observer || !element) return
-    observer.unobserve(element)
-    observer.observe(element)
+    const element = target.value;
+    isVisible.value = false;
+    if (!observer || !element) return;
+    observer.unobserve(element);
+    observer.observe(element);
   }
 
   /**
@@ -44,11 +51,11 @@ export function useInViewport(target: Readonly<Ref<Element | null | undefined>>,
    * 교차로 봅니다. 경계를 제외하면 두 판정이 경계에서 엇갈려, 호출하는 쪽의 resync가 매 프레임 반복됩니다 (M-1).
    */
   function isInViewportNow(): boolean {
-    const element = target.value
-    if (!element) return false
-    const rect = element.getBoundingClientRect()
-    return rect.top <= window.innerHeight + marginPx && rect.bottom >= -marginPx
+    const element = target.value;
+    if (!element) return false;
+    const rect = element.getBoundingClientRect();
+    return rect.top <= window.innerHeight + marginPx && rect.bottom >= -marginPx;
   }
 
-  return { isVisible: readonly(isVisible), isInViewportNow, resync }
+  return { isVisible: readonly(isVisible), isInViewportNow, resync };
 }

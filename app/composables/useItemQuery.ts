@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/vue-query'
+import { useQuery } from "@tanstack/vue-query";
 
 /**
  * 게시글 상세 쿼리입니다 (REQ-004).
@@ -6,12 +6,13 @@ import { useQuery } from '@tanstack/vue-query'
  * 데이터가 도착하기 전까지 이전 게시글이 아니라 로딩 상태가 표시됩니다 (AC-004-2).
  */
 export function useItemQuery(id: MaybeRefOrGetter<string>) {
-  const requestFetch = useRequestFetch()
+  const requestFetch = useRequestFetch();
 
   return useQuery({
-    queryKey: computed(() => ['item', toValue(id)] as const),
+    queryKey: computed(() => ["item", toValue(id)] as const),
     queryFn: ({ queryKey: [, current], signal }) =>
       withApiError(signal, () =>
-        requestFetch(`/api/items/${current}`, { signal, timeout: CLIENT_TIMEOUT_MS, retry: 0 })),
-  })
+        requestFetch(`/api/items/${current}`, { signal, timeout: CLIENT_TIMEOUT_MS, retry: 0 }),
+      ),
+  });
 }

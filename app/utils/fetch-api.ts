@@ -1,4 +1,4 @@
-export const CLIENT_TIMEOUT_MS = 15_000 // BFF의 외부 API 타임아웃(10초)보다 길게 둡니다.
+export const CLIENT_TIMEOUT_MS = 15_000; // BFF의 외부 API 타임아웃(10초)보다 길게 둡니다.
 
 /**
  * BFF 요청의 실패를 HnApiError로 변환합니다.
@@ -12,11 +12,10 @@ export const CLIENT_TIMEOUT_MS = 15_000 // BFF의 외부 API 타임아웃(10초)
  */
 export async function withApiError<T>(signal: AbortSignal, request: () => Promise<T>): Promise<T> {
   try {
-    return await request()
-  }
-  catch (error) {
+    return await request();
+  } catch (error) {
     // 취소된 요청(쿼리 키 변경 등)은 TanStack Query가 처리하도록 원래 오류를 그대로 전달합니다.
-    if (signal.aborted) throw error
-    throw toHnApiError(error)
+    if (signal.aborted) throw error;
+    throw toHnApiError(error);
   }
 }

@@ -4,10 +4,12 @@
  * 이것이 없으면 서버는 오류 화면, 클라이언트는 로딩 화면으로 시작해 하이드레이션 불일치가 생깁니다.
  */
 export default definePayloadPlugin(() => {
-  definePayloadReducer('HnApiError', value =>
+  definePayloadReducer("HnApiError", (value) =>
     value instanceof HnApiError ? { kind: value.kind, statusCode: value.statusCode } : undefined,
-  )
-  definePayloadReviver('HnApiError', (data: { kind: HnApiErrorKind, statusCode: number | null }) =>
-    new HnApiError(data.kind, data.statusCode),
-  )
-})
+  );
+  definePayloadReviver(
+    "HnApiError",
+    (data: { kind: HnApiErrorKind; statusCode: number | null }) =>
+      new HnApiError(data.kind, data.statusCode),
+  );
+});

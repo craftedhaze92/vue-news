@@ -1,4 +1,4 @@
-import sanitizeHtml from 'sanitize-html'
+import sanitizeHtml from "sanitize-html";
 
 /**
  * HN 본문 HTML의 허용 목록입니다 (REQ-010, E-4).
@@ -9,17 +9,17 @@ import sanitizeHtml from 'sanitize-html'
  * - 그 밖의 태그는 제거하고 안의 텍스트만 남깁니다. script, style 등은 내용까지 제거합니다(라이브러리 기본값).
  */
 const OPTIONS: sanitizeHtml.IOptions = {
-  allowedTags: ['p', 'a', 'i', 'pre', 'code'],
-  allowedAttributes: { a: ['href', 'rel', 'target'] },
-  allowedSchemes: ['http', 'https'],
-  allowedSchemesAppliedToAttributes: ['href'],
+  allowedTags: ["p", "a", "i", "pre", "code"],
+  allowedAttributes: { a: ["href", "rel", "target"] },
+  allowedSchemes: ["http", "https"],
+  allowedSchemesAppliedToAttributes: ["href"],
   allowProtocolRelative: false,
-  disallowedTagsMode: 'discard',
+  disallowedTagsMode: "discard",
   transformTags: {
-    a: sanitizeHtml.simpleTransform('a', { rel: 'noopener noreferrer nofollow', target: '_blank' }),
+    a: sanitizeHtml.simpleTransform("a", { rel: "noopener noreferrer nofollow", target: "_blank" }),
   },
-}
+};
 
 export function sanitizeContent(html: string): string {
-  return sanitizeHtml(html, OPTIONS)
+  return sanitizeHtml(html, OPTIONS);
 }

@@ -8,16 +8,8 @@
     aria-hidden="true"
     focusable="false"
   >
-    <circle
-      cx="12"
-      cy="8"
-      r="4"
-      fill="currentColor"
-    />
-    <path
-      d="M4 20c0-4.4 3.6-7 8-7s8 2.6 8 7"
-      fill="currentColor"
-    />
+    <circle cx="12" cy="8" r="4" fill="currentColor" />
+    <path d="M4 20c0-4.4 3.6-7 8-7s8 2.6 8 7" fill="currentColor" />
   </svg>
 </template>
 

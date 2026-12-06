@@ -1,20 +1,20 @@
 <script setup lang="ts">
 definePageMeta({
   // 숫자가 아닌 ID는 API를 호출하지 않고 404 화면으로 보냅니다 (AC-009-3).
-  validate: route => isItemId(route.params.id),
-})
+  validate: (route) => isItemId(route.params.id),
+});
 
-const route = useRoute()
+const route = useRoute();
 // validate를 통과한 경우에만 렌더링되므로, 아래 기본값은 타입을 좁히기 위한 것입니다.
 const id = computed(() => {
-  const value = route.params.id
-  return isItemId(value) ? value : ''
-})
+  const value = route.params.id;
+  return isItemId(value) ? value : "";
+});
 
-const { data: item, error, isPending, isFetching, refetch, suspense } = useItemQuery(id)
+const { data: item, error, isPending, isFetching, refetch, suspense } = useItemQuery(id);
 
-const browse = useBrowseStore()
-const router = useRouter()
+const browse = useBrowseStore();
+const router = useRouter();
 
 /**
  * "목록으로" 링크입니다 (AC-004-6).
@@ -23,26 +23,23 @@ const router = useRouter()
  */
 function backToList(event: MouseEvent) {
   // 보조 키나 가운데 버튼 클릭(새 탭 등)은 브라우저 기본 동작에 맡깁니다 (M-3).
-  if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
-  event.preventDefault()
-  if (router.options.history.state.back === browse.listPath) router.back()
-  else void navigateTo(browse.listPath)
+  if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)
+    return;
+  event.preventDefault();
+  if (router.options.history.state.back === browse.listPath) router.back();
+  else void navigateTo(browse.listPath);
 }
 
-const setNotFoundStatus = useServerNotFoundStatus()
+const setNotFoundStatus = useServerNotFoundStatus();
 onServerPrefetch(async () => {
-  await suspense()
-  setNotFoundStatus(error.value)
-})
+  await suspense();
+  setNotFoundStatus(error.value);
+});
 </script>
 
 <template>
   <article class="item">
-    <a
-      class="back"
-      :href="browse.listPath"
-      @click="backToList"
-    >← 목록으로</a>
+    <a class="back" :href="browse.listPath" @click="backToList"> ← 목록으로 </a>
     <QueryState
       :is-pending="isPending"
       :is-fetching="isFetching"
@@ -53,14 +50,11 @@ onServerPrefetch(async () => {
     >
       <template v-if="item">
         <header>
-          <h1>{{ item.title || '(제목 없음)' }}</h1>
+          <h1>{{ item.title || "(제목 없음)" }}</h1>
           <div class="byline">
             <UserIcon />
             <p>
-              <NuxtLink
-                v-if="item.user"
-                :to="`/user/${item.user}`"
-              >
+              <NuxtLink v-if="item.user" :to="`/user/${item.user}`">
                 {{ item.user }}
               </NuxtLink>
               <span v-if="item.timeAgo"> · {{ item.timeAgo }}</span>
@@ -68,19 +62,12 @@ onServerPrefetch(async () => {
             </p>
           </div>
           <p v-if="item.externalUrl">
-            <a
-              :href="item.externalUrl"
-              target="_blank"
-              rel="noopener noreferrer"
-            >원문 보기</a>
+            <a :href="item.externalUrl" target="_blank" rel="noopener noreferrer">원문 보기</a>
           </p>
         </header>
         <!-- BFF에서 allowlist로 sanitize한 HTML만 렌더링합니다 (REQ-010, server/utils/sanitize.ts). -->
         <!-- eslint-disable vue/no-v-html -->
-        <div
-          class="content"
-          v-html="item.contentHtml"
-        />
+        <div class="content" v-html="item.contentHtml" />
         <!-- eslint-enable vue/no-v-html -->
       </template>
     </QueryState>
