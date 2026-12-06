@@ -36,3 +36,6 @@ pnpm-debug.log*
 *.njsproj
 *.sln
 *.sw?
+
+# 개발자 로컬 도구 설정 (Serena)
+.serena/
