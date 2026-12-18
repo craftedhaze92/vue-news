@@ -3,8 +3,6 @@
 Hacker News의 기술 뉴스(News), 커뮤니티 질문(Ask), 채용 정보(Jobs)를 탐색하는 웹 서비스입니다.
 2021년에 만든 Vue 2 SPA를 **Nuxt 4 + TypeScript로 재구현**하면서, 기존 앱에서 실제로 재현한 사용자 문제를 해결했습니다.
 
-> 이 프로젝트는 티피씨(TPC) 웹 프론트엔드 개발자 채용 과제(AI 활용 자유 주제)로 진행했습니다.
-> 요구사항과 수용 기준은 [`docs/spec.md`](docs/spec.md), 검증 결과는 [`docs/verification.md`](docs/verification.md)에 있습니다.
 >
 > **배포 URL**: https://vue-news-three.vercel.app/news (Vercel, 실제 HNPWA API)
 >
